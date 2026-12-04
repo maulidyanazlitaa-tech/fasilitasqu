@@ -9,6 +9,7 @@
     <div class="landing-page" data-screen="PUB-01 Landing Page — Desktop / Mobile">
       <section class="hero" id="beranda" data-layer="Hero" data-layer-id="PUB-01-layer-1">
         <img class="hero-photo" alt="Gerbang Universitas Jambi" fetchpriority="high" src="{{ asset('fotokampus/unja-gerbang.jpg') }}">
+        <img class="hero-logo" alt="Logo Universitas Jambi" src="{{ asset('fotokampus/unja-logo.png') }}">
         <div class="hero-photo-overlay"></div>
         
 @include('layouts.partials.navbar-publik')

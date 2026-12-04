@@ -93,7 +93,7 @@ class WebAuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()
-            ->route('login')
+            ->route('landing')
             ->with('success', 'Logout berhasil.');
     }
 }

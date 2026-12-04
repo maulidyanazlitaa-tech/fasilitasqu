@@ -720,6 +720,16 @@
   position: absolute;
   inset: 0 0 0 auto;
 }
+.hero-logo {
+  filter: drop-shadow(0 4px 8px #0003);
+  z-index: 1;
+  width: 72px;
+  height: auto;
+  position: absolute;
+  top: 108px;
+  left: 56px;
+  pointer-events: none;
+}
 .hero-photo-overlay {
   border-radius: inherit;
   z-index: -2;
@@ -3783,6 +3793,12 @@
   display: block;
 }
 .sidebar-logout {
+  color: inherit;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  border: 0;
+  background: transparent;
   width: 100%;
   margin-top: 12px;
   padding: 16px 14px 4px;
@@ -5378,6 +5394,9 @@
     padding-top: 184px;
     padding-left: 24px;
   }
+  .hero-logo {
+    left: 20px;
+  }
   .hero .title--1 {
     font-size: 52px;
     line-height: 62px;
@@ -5501,6 +5520,9 @@
   }
   .hero-content {
     padding-top: 176px;
+  }
+  .hero-logo {
+    left: 28px;
   }
   .hero .title--1 {
     letter-spacing: -2px;
@@ -5865,6 +5887,11 @@
   }
   .hero-photo {
     object-position: 64% 100%;
+  }
+  .hero-logo {
+    width: 48px;
+    top: 82px;
+    left: 16px;
   }
   .hero-photo-overlay {
     background: linear-gradient(

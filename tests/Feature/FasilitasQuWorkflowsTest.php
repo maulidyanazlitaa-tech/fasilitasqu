@@ -64,8 +64,11 @@ class FasilitasQuWorkflowsTest extends TestCase
 
             $this->assertAuthenticatedAs($user);
             $this->get(route('dashboard'))->assertRedirect(route('dashboard.' . $role));
-            $this->post(route('logout'))->assertRedirect(route('login'));
+            $this->post(route('logout'))->assertRedirect(route('landing'));
             $this->assertGuest();
+            $this->get(route('landing'))
+                ->assertOk()
+                ->assertSee('fotokampus/unja-logo.png');
         }
 
         $user = $this->user('admin');
