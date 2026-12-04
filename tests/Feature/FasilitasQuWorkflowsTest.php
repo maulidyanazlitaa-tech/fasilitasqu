@@ -51,6 +51,28 @@ class FasilitasQuWorkflowsTest extends TestCase
         ], $attributes));
     }
 
+    public function test_landing_page_uses_facility_photo_behind_category_grid_only(): void
+    {
+        $response = $this->get(route('landing'))->assertOk();
+        $response->assertSee('class="category-section section-space container"', false)
+            ->assertSeeInOrder([
+                'Pantau Status',
+                'class="category-section section-space container"',
+                'category-heading-panel',
+                'FASILITAS KAMPUS',
+                'Kategori Fasilitas yang Dapat Dilaporkan',
+                'class="category-grid"',
+                'unja-fasilitas.jpg',
+                'Toilet &amp; Saluran Air',
+                'Kursi &amp; Meja Kelas',
+                'Jaringan Internet / Wi-Fi',
+                'AC &amp; Pendingin Udara',
+                'Proyektor &amp; Perangkat Kelas',
+                'Lampu &amp; Kelistrikan',
+            ], false);
+        $response->assertDontSee('category-divider-photo');
+    }
+
     public function test_login_checks_role_and_logout_invalidates_session(): void
     {
         foreach (['masyarakat', 'admin', 'petugas', 'koordinator'] as $role) {
