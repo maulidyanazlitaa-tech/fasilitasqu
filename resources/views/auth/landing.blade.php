@@ -9,6 +9,7 @@
     <div class="landing-page" data-screen="PUB-01 Landing Page — Desktop / Mobile">
       <section class="hero" id="beranda" data-layer="Hero" data-layer-id="PUB-01-layer-1">
         <img class="hero-photo" alt="Gerbang Universitas Jambi" fetchpriority="high" src="{{ asset('fotokampus/unja-gerbang.jpg') }}">
+        <img class="hero-logo" alt="Logo Universitas Jambi" src="{{ asset('fotokampus/unja-logo.png') }}">
         <div class="hero-photo-overlay"></div>
         
 @include('layouts.partials.navbar-publik')
@@ -140,7 +141,7 @@
         </div>
       </section>
       <section class="category-section section-space container" id="fasilitas" data-layer="Section/Kategori Fasilitas" data-layer-id="PUB-01-layer-13">
-        <div class="section-heading centered">
+        <div class="section-heading centered category-heading-panel">
           <div class="eyebrow">
             <span class="eyebrow-line"></span>FASILITAS KAMPUS<span class="eyebrow-line"></span>
           </div>
@@ -149,7 +150,7 @@
           </h2>
           <p>Kategori Fasilitas yang Dapat Dilaporkan</p>
         </div>
-        <div class="category-grid" data-layer="Grid/Kategori" data-layer-id="PUB-01-layer-15">
+        <div class="category-grid" data-layer="Grid/Kategori" data-layer-id="PUB-01-layer-15" style="--category-background-image: url('{{ asset('fotokampus/unja-fasilitas.jpg') }}')">
           <div class="category-item" data-layer="Card/Kategori — Toilet &amp; Saluran Air" data-layer-id="PUB-01-layer-16">
             <div class="category-icon">
               <svg xmlns="http://www.w3.org/2000/svg" width="31" height="31" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-droplets" aria-hidden="true">
