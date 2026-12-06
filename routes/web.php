@@ -6,6 +6,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\FacilityController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\PriorityController;
 
 // Prototype HTML lama menggunakan tautan seperti PUB-02.html.
 // Alihkan ke lokasi statis sebenarnya agar tautan lama tidak menjadi 404.
@@ -18,7 +19,11 @@ Route::get('/{prototypePage}.html', function (string $prototypePage) {
 })->where('prototypePage', '[A-Za-z]+-[A-Za-z0-9]+');
 
 Route::get('/', function () {
-    return view('auth.landing');
+    if (! auth()->check()) {
+        return redirect()->route('login');
+    }
+
+    return redirect()->route('dashboard');
 });
 
 // AUTENTIKASI TAMU
@@ -93,10 +98,20 @@ Route::middleware('auth')->group(function () {
             // PENUGASAN LAPORAN KEPADA PETUGAS
             Route::post('/reports/{report}/assign', [ReportController::class, 'assign'])
                 ->name('reports.assign');
+
+            // HITUNG ULANG SKOR PRIORITAS
+            Route::post('/priorities/recalculate', [PriorityController::class, 'recalculate'])
+                ->name('priorities.recalculate');
         });
 
     // PELAPORAN MASYARAKAT
     Route::middleware('role:masyarakat')->group(function () {
+        // DAFTAR DAN DETAIL FASILITAS UNTUK MASYARAKAT
+        Route::get('/facilities', [FacilityController::class, 'index'])
+            ->name('facilities.index');
+
+        Route::get('/facilities/{facility}', [FacilityController::class, 'show'])
+            ->name('facilities.show');
 
         // DAFTAR LAPORAN MASYARAKAT
         Route::get('/reports', [ReportController::class, 'index'])

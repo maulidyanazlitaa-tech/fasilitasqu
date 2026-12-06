@@ -16,6 +16,15 @@ class FasilitasQuWorkflowsTest extends TestCase
 {
     use RefreshDatabase;
 
+    private function uploadedImage(string $name = 'bukti.png'): UploadedFile
+    {
+        $png = base64_decode(
+            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='
+        );
+
+        return UploadedFile::fake()->createWithContent($name, $png);
+    }
+
     private function user(string $role): User
     {
         return User::factory()->create(['role' => $role]);
@@ -147,7 +156,7 @@ class FasilitasQuWorkflowsTest extends TestCase
         $response = $this->actingAs($citizen)->post(route('reports.store'), [
             'facility_id' => $facility->id,
             'description' => 'Kran air bocor di dekat pintu.',
-            'photos' => [UploadedFile::fake()->image('bukti.jpg')],
+            'photos' => [$this->uploadedImage('bukti.png')],
         ]);
         $response->assertSessionHasNoErrors();
         $response->assertRedirect();
@@ -196,7 +205,7 @@ class FasilitasQuWorkflowsTest extends TestCase
         ]))->assertSessionHasErrors('description');
 
         $valid = ['description' => 'Kondisi fasilitas perlu segera diperiksa.'];
-        $tooManyPhotos = array_fill(0, 6, UploadedFile::fake()->image('photo.jpg'));
+        $tooManyPhotos = array_fill(0, 6, $this->uploadedImage('photo.png'));
         $this->post(route('reports.store'), array_merge($base, $valid, ['photos' => $tooManyPhotos]))
             ->assertSessionHasErrors('photos');
 
@@ -204,7 +213,7 @@ class FasilitasQuWorkflowsTest extends TestCase
             'photos' => [UploadedFile::fake()->create('dokumen.pdf', 10, 'application/pdf')],
         ]))->assertSessionHasErrors('photos.0');
         $this->post(route('reports.store'), array_merge($base, $valid, [
-            'photos' => [UploadedFile::fake()->image('besar.jpg')->size(5121)],
+            'photos' => [UploadedFile::fake()->create('besar.jpg', 5121, 'image/jpeg')],
         ]))->assertSessionHasErrors('photos.0');
 
         $this->assertDatabaseCount('reports', 0);
@@ -376,7 +385,7 @@ class FasilitasQuWorkflowsTest extends TestCase
         $assigned = $this->user('petugas');
         $facility = $this->facility();
         $report = $this->report($owner, $facility, ['assigned_to' => $assigned->id]);
-        $path = UploadedFile::fake()->image('evidence.jpg')->store('reports', 'private');
+        $path = $this->uploadedImage('evidence.png')->store('reports', 'private');
         $photo = $report->photos()->create(['file_path' => $path]);
         $url = route('reports.photos.show', [$report, $photo]);
 
@@ -406,7 +415,7 @@ class FasilitasQuWorkflowsTest extends TestCase
         Storage::fake('public');
         $owner = $this->user('masyarakat');
         $report = $this->report($owner, $this->facility());
-        $path = UploadedFile::fake()->image('private-evidence.jpg')->store('reports', 'private');
+        $path = $this->uploadedImage('private-evidence.png')->store('reports', 'private');
         $photo = $report->photos()->create(['file_path' => $path]);
         $publicUrl = '/storage/' . $path;
 
@@ -431,7 +440,7 @@ class FasilitasQuWorkflowsTest extends TestCase
         $category = $this->category();
         $report = $this->report($owner, $this->facility($category));
         $otherReport = $this->report($owner, $this->facility($category));
-        $path = UploadedFile::fake()->image('evidence.jpg')->store('reports', 'private');
+        $path = $this->uploadedImage('evidence.png')->store('reports', 'private');
         $photo = $report->photos()->create(['file_path' => $path]);
         $missingFilePhoto = $otherReport->photos()->create(['file_path' => 'reports/missing.jpg']);
 
