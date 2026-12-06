@@ -145,6 +145,7 @@
             Belum punya akun?
             <a class="text-link" href="{{ route('register') }}">Daftar sebagai Pelapor</a>
           </p>
+          @env('local')
           <div class="demo-divider"><span></span>Khusus demo prototype<span></span></div>
           <div class="demo-role-grid" data-layer="Navigasi/Empat Peran" data-layer-id="PUB-02-layer-8">
             <a class="button button--outline button--md" href="PEL-01.html" target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user-round lucide-user-2" aria-hidden="true">
@@ -184,6 +185,7 @@
             Prototype interaktif. Gunakan tombol peran untuk menjelajahi<br class="desktop-break">
             alur tanpa akun atau data pribadi.
           </p>
+          @endenv
 
             <div class="eyebrow">SELAMAT DATANG KEMBALI</div>
 

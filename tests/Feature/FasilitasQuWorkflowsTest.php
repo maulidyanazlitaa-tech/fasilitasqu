@@ -85,6 +85,17 @@ class FasilitasQuWorkflowsTest extends TestCase
         ]);
     }
 
+    public function test_login_page_hides_prototype_navigation_outside_local_environment(): void
+    {
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('action="' . route('login.process') . '"', false)
+            ->assertSee('name="email"', false)
+            ->assertSee('name="password"', false)
+            ->assertDontSee('Masuk sebagai Pelapor')
+            ->assertDontSee('Khusus demo prototype');
+    }
+
     public function test_login_checks_role_and_logout_invalidates_session(): void
     {
         foreach (['PUB-02', 'PUB-02b'] as $prototypeLoginPage) {
