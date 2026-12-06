@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\Kategory;
+use App\Models\Kategori;
 use App\Models\Fasilitas;
 use Illuminate\Database\Seeder;
 
@@ -10,7 +10,7 @@ class FacilitySeeder extends Seeder
 {
     public function run(): void
     {
-        $category = Kategory::where(
+        $category = Kategori::where(
             'name',
             'Toilet dan Saluran Air'
         )->first();

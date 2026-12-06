@@ -6,10 +6,10 @@ use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
-    public function test_homepage_redirects_guests_to_login(): void
+    public function test_homepage_shows_public_landing_page(): void
     {
-        $response = $this->get('/');
-
-        $response->assertRedirectToRoute('login');
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Laporkan Kerusakan');
     }
 }
