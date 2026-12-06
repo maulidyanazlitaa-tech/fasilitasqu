@@ -15,12 +15,8 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Membuat kategori fasilitas.
-        $this->call([
-            CategorySeeder::class,
-        ]);
+        // User::factory(10)->create();
 
-        // Membuat akun pengujian.
         User::factory()->create([
             'name' => 'Test User',
             'email' => 'test@example.com',

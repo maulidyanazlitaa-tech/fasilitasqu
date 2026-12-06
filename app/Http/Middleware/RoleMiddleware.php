@@ -16,12 +16,19 @@ class RoleMiddleware
 
         $user = $request->user();
 
+        // Memeriksa autentikasi pengguna
         if (!$user) {
-            return redirect()->route('login');
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthenticated.'
+            ], 401);
         }
 
-        if (!$user->hasRole($roles)) {
-            abort(403, 'Anda tidak memiliki akses ke halaman ini.');
+        if (!in_array($user->role, $roles)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Anda tidak memiliki akses.'
+            ], 403);
         }
 
         return $next($request);

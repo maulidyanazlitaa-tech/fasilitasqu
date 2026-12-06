@@ -2,90 +2,91 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreFacilityRequest;
 use App\Http\Requests\UpdateFacilityRequest;
 use App\Models\Fasilitas;
-use App\Models\Kategori;
 use App\Services\FacilityService;
 use Illuminate\Http\Request;
 
 class FacilityController extends Controller
 {
-    public function __construct(
-        private readonly FacilityService $facilityService
-    ) {
+    protected FacilityService $facilityService;
+
+    public function __construct(FacilityService $facilityService)
+    {
+        $this->facilityService = $facilityService;
     }
 
+    // Menampilkan semua fasilitas
     public function index(Request $request)
     {
-        $facilities = $this->facilityService->getAllFacilities(
-            $request->only([
-                'search',
-                'category_id',
-                'condition_status',
-            ])
-        );
+        $filters = $request->only([
+            'search',
+            'category_id',
+            'condition_status',
+        ]);
 
-        $categories = Kategori::orderBy('name')->get();
+        $facilities = $this->facilityService->getAllFacilities($filters);
 
-        return view('facilities.index', compact(
-            'facilities',
-            'categories'
-        ));
+        return response()->json([
+            'success' => true,
+            'message' => 'Daftar fasilitas berhasil ditampilkan.',
+            'data' => $facilities,
+        ], 200);
     }
 
-    public function create()
-    {
-        $categories = Kategori::orderBy('name')->get();
-
-        return view('facilities.create', compact('categories'));
-    }
-
-    public function store(StoreFacilityRequest $request)
-    {
-        $this->facilityService->createFacility(
-            $request->validated()
-        );
-
-        return redirect()
-            ->route('admin.facilities.index')
-            ->with('success', 'Fasilitas berhasil ditambahkan.');
-    }
-
-    public function edit(Fasilitas $facility)
+    // Menampilkan detail fasilitas
+    public function show(Fasilitas $facility)
     {
         $facility = $this->facilityService->getFacilityById(
             $facility->id
         );
 
-        $categories = Kategori::orderBy('name')->get();
-
-        return view('facilities.edit', compact(
-            'facility',
-            'categories'
-        ));
+        return response()->json([
+            'success' => true,
+            'message' => 'Detail fasilitas berhasil ditampilkan.',
+            'data' => $facility,
+        ], 200);
     }
 
+    // Menambahkan fasilitas
+    public function store(Request $request)
+    {
+        $facility = $this->facilityService->createFacility(
+            $request->all()
+        );
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Fasilitas berhasil ditambahkan.',
+            'data' => $facility,
+        ], 201);
+    }
+
+    // Mengubah fasilitas
     public function update(
         UpdateFacilityRequest $request,
         Fasilitas $facility
     ) {
-        $this->facilityService->updateFacility(
+        $updatedFacility = $this->facilityService->updateFacility(
             $facility,
             $request->validated()
         );
 
-        return redirect()
-            ->route('admin.facilities.index')
-            ->with('success', 'Data fasilitas berhasil diperbarui.');
+        return response()->json([
+            'success' => true,
+            'message' => 'Fasilitas berhasil diperbarui.',
+            'data' => $updatedFacility,
+        ], 200);
     }
 
+    // Menghapus fasilitas
     public function destroy(Fasilitas $facility)
     {
         $this->facilityService->deleteFacility($facility);
 
-        return redirect()
-            ->route('admin.facilities.index')
-            ->with('success', 'Fasilitas berhasil dihapus.');
+        return response()->json([
+            'success' => true,
+            'message' => 'Fasilitas berhasil dihapus.',
+        ], 200);
     }
 }

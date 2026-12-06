@@ -52,7 +52,8 @@ class UpdateFacilityRequest extends FormRequest
             ],
             'condition_status' => [
                 'required',
-                Rule::in(['baik', 'rusak', 'dalam_perbaikan']),
+                'string',
+                'max:30',
             ],
         ];
     }
@@ -73,7 +74,7 @@ class UpdateFacilityRequest extends FormRequest
             'longitude.numeric' => 'Longitude harus berupa angka.',
             'longitude.between' => 'Longitude harus antara -180 sampai 180.',
             'condition_status.required' => 'Kondisi fasilitas wajib diisi.',
-            'condition_status.in' => 'Kondisi fasilitas harus baik, rusak, atau dalam perbaikan.',
+            'condition_status.max' => 'Kondisi fasilitas maksimal 30 karakter.',
         ];
     }
 }

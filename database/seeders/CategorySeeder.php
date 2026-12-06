@@ -2,10 +2,10 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Support\Facades\DB;
+use App\Models\Kategory;
 use Illuminate\Database\Seeder;
 
-class CategorySeeder extends Seeder
+class KategorySeeder extends Seeder
 {
     public function run(): void
     {
@@ -41,7 +41,7 @@ class CategorySeeder extends Seeder
         ];
 
         foreach ($categories as $category) {
-            DB::table('categories')->updateOrInsert(
+            Kategory::updateOrCreate(
                 ['name' => $category['name']],
                 ['severity_weight' => $category['severity_weight']]
             );

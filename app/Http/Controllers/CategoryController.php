@@ -2,69 +2,88 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreCategoryRequest;
-use App\Http\Requests\UpdateCategoryRequest;
+use App\Http\Requests\StoreFacilityRequest;
+use App\Http\Requests\UpdateFacilityRequest;
 use App\Models\Kategori;
 use App\Services\CategoryService;
 use Illuminate\Http\Request;
 
 class CategoryController extends Controller
 {
-    public function __construct(
-        private readonly CategoryService $categoryService
-    ) {
+    protected CategoryService $categoryService;
+
+    public function __construct(CategoryService $categoryService)
+    {
+        $this->categoryService = $categoryService;
     }
 
+    // Menampilkan seluruh kategori
     public function index(Request $request)
     {
         $categories = $this->categoryService->getAllCategories(
-            $request->only('search')
+            $request->only(['search'])
         );
 
-        return view('Categories.index', compact('categories'));
+        return response()->json([
+            'success' => true,
+            'message' => 'Daftar kategori berhasil ditampilkan.',
+            'data' => $categories,
+        ], 200);
     }
 
-    public function create()
+    // Menampilkan detail kategori
+    public function show(Kategori $category)
     {
-        return view('Categories.create');
+        $category = $this->categoryService->getCategoryById(
+            $category->id
+        );
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Detail kategori berhasil ditampilkan.',
+            'data' => $category,
+        ], 200);
     }
 
-    public function store(StoreCategoryRequest $request)
+    // Menambahkan kategori
+    public function store(StoreFacilityRequest $request)
     {
-        $this->categoryService->createCategory(
+        $category = $this->categoryService->createCategory(
             $request->validated()
         );
 
-        return redirect()
-            ->route('admin.categories.index')
-            ->with('success', 'Kategori berhasil ditambahkan.');
+        return response()->json([
+            'success' => true,
+            'message' => 'Kategori berhasil ditambahkan.',
+            'data' => $category,
+        ], 201);
     }
 
-    public function edit(Kategori $category)
-    {
-        return view('Categories.edit', compact('category'));
-    }
-
+    // Mengubah kategori
     public function update(
-        UpdateCategoryRequest $request,
+        UpdateFacilityRequest $request,
         Kategori $category
     ) {
-        $this->categoryService->updateCategory(
+        $updatedCategory = $this->categoryService->updateCategory(
             $category,
             $request->validated()
         );
 
-        return redirect()
-            ->route('admin.categories.index')
-            ->with('success', 'Kategori berhasil diperbarui.');
+        return response()->json([
+            'success' => true,
+            'message' => 'Kategori berhasil diperbarui.',
+            'data' => $updatedCategory,
+        ], 200);
     }
 
+    // Menghapus kategori
     public function destroy(Kategori $category)
     {
         $this->categoryService->deleteCategory($category);
 
-        return redirect()
-            ->route('admin.categories.index')
-            ->with('success', 'Kategori berhasil dihapus.');
+        return response()->json([
+            'success' => true,
+            'message' => 'Kategori berhasil dihapus.',
+        ], 200);
     }
 }
