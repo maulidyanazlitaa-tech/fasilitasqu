@@ -1,15 +1,63 @@
 <?php
 
+use App\Http\Controllers\AccountVerificationController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FacilityController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\WebAuthController;
+use App\Http\Middleware\EnsureAccountCanSubmitReports;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // Prototype HTML lama menggunakan tautan seperti PUB-02.html.
 // Alihkan ke lokasi statis sebenarnya agar tautan lama tidak menjadi 404.
-Route::get('/{prototypePage}.html', function (string $prototypePage) {
+Route::get('/{prototypePage}.html', function (Request $request, string $prototypePage) {
+    if (in_array($prototypePage, ['PUB-02', 'PUB-02b'], true)) {
+        return redirect()->route('login');
+    }
+
+    if ($request->user() && $request->user()->role === 'masyarakat') {
+        $reporterRoute = match ($prototypePage) {
+            'PEL-01' => 'dashboard.masyarakat',
+            'PEL-02' => 'facilities.public.index',
+            'PEL-03' => 'facilities.public.map',
+            'PEL-05' => 'reports.create',
+            'PEL-07', 'PEL-07b', 'PEL-08b' => 'reports.index',
+            default => null,
+        };
+
+        if ($prototypePage === 'PEL-04') {
+            $facilityId = $request->query('facility');
+
+            return ctype_digit((string) $facilityId)
+                ? redirect()->route('facilities.public.show', $facilityId)
+                : redirect()->route('facilities.public.index');
+        }
+
+        if ($reporterRoute) {
+            $facilityId = $request->query(
+                'facility_id',
+                $request->query('facility')
+            );
+
+            return redirect()->route(
+                $reporterRoute,
+                $prototypePage === 'PEL-05' && ctype_digit((string) $facilityId)
+                    ? ['facility_id' => $facilityId]
+                    : []
+            );
+        }
+
+        if ($prototypePage === 'PEL-08') {
+            $reportId = $request->query('report');
+
+            return ctype_digit((string) $reportId)
+                ? redirect()->route('reports.show', $reportId)
+                : redirect()->route('reports.index');
+        }
+    }
+
     $prototypePath = public_path("fasilitasqu/pages/{$prototypePage}.html");
 
     abort_unless(is_file($prototypePath), 404);
@@ -51,6 +99,15 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:masyarakat')->group(function () {
         Route::get('/masyarakat/dashboard', [DashboardController::class, 'masyarakat'])
             ->name('dashboard.masyarakat');
+
+        Route::get('/fasilitas', [FacilityController::class, 'reporterIndex'])
+            ->name('facilities.public.index');
+
+        Route::get('/fasilitas/peta', [FacilityController::class, 'reporterMap'])
+            ->name('facilities.public.map');
+
+        Route::get('/fasilitas/{facility}', [FacilityController::class, 'reporterShow'])
+            ->name('facilities.public.show');
     });
 
     // DASHBOARD ADMIN
@@ -76,6 +133,12 @@ Route::middleware('auth')->group(function () {
         ->prefix('admin')
         ->name('admin.')
         ->group(function () {
+
+            Route::get('/account-verifications', [AccountVerificationController::class, 'index'])
+                ->name('account-verifications.index');
+
+            Route::post('/account-verifications/{user}/decision', [AccountVerificationController::class, 'decide'])
+                ->name('account-verifications.decide');
 
             // KELOLA KATEGORI
             Route::resource('categories', CategoryController::class)
@@ -110,10 +173,12 @@ Route::middleware('auth')->group(function () {
 
         // FORM BUAT LAPORAN
         Route::get('/reports/create', [ReportController::class, 'create'])
+            ->middleware(EnsureAccountCanSubmitReports::class)
             ->name('reports.create');
 
         // SIMPAN LAPORAN
         Route::post('/reports', [ReportController::class, 'store'])
+            ->middleware(EnsureAccountCanSubmitReports::class)
             ->name('reports.store');
     });
 

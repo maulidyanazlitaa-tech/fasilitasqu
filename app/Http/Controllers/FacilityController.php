@@ -7,14 +7,14 @@ use App\Http\Requests\UpdateFacilityRequest;
 use App\Models\Fasilitas;
 use App\Models\Kategori;
 use App\Services\FacilityService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
 class FacilityController extends Controller
 {
     public function __construct(
         private readonly FacilityService $facilityService
-    ) {
-    }
+    ) {}
 
     public function index(Request $request)
     {
@@ -28,10 +28,85 @@ class FacilityController extends Controller
 
         $categories = Kategori::orderBy('name')->get();
 
-        return view('facilities.index', compact(
+        return view('admin.facilities.index', compact(
             'facilities',
             'categories'
         ));
+    }
+
+    public function reporterIndex(Request $request)
+    {
+        $facilities = $this->reporterFacilityQuery($request)
+            ->paginate(12)
+            ->withQueryString();
+
+        $categories = Kategori::orderBy('name')->get();
+        $buildings = Fasilitas::query()
+            ->select('building')
+            ->distinct()
+            ->orderBy('building')
+            ->pluck('building');
+
+        return view('facilities.reporter-index', compact(
+            'facilities',
+            'categories',
+            'buildings'
+        ));
+    }
+
+    public function reporterMap(Request $request)
+    {
+        $facilities = $this->reporterFacilityQuery($request)->get();
+        $categories = Kategori::orderBy('name')->get();
+        $buildings = Fasilitas::query()
+            ->select('building')
+            ->distinct()
+            ->orderBy('building')
+            ->pluck('building');
+        $selectedFacility = $facilities->firstWhere(
+            'id',
+            (int) $request->query('facility_id')
+        );
+
+        return view('facilities.reporter-map', compact(
+            'facilities',
+            'categories',
+            'buildings',
+            'selectedFacility'
+        ));
+    }
+
+    public function reporterShow(Request $request, Fasilitas $facility)
+    {
+        $facility->load('kategori');
+        $reports = $facility->reports()
+            ->where('user_id', $request->user()->id)
+            ->latest()
+            ->get();
+
+        return view('facilities.reporter-show', compact(
+            'facility',
+            'reports'
+        ));
+    }
+
+    private function reporterFacilityQuery(Request $request): Builder
+    {
+        return Fasilitas::with('kategori')
+            ->when($request->filled('search'), function (Builder $query) use ($request) {
+                $search = $request->string('search')->trim()->toString();
+                $query->where(function (Builder $query) use ($search) {
+                    $query->where('name', 'like', "%{$search}%")
+                        ->orWhere('building', 'like', "%{$search}%");
+                });
+            })
+            ->when($request->filled('category_id'), fn (Builder $query) => $query
+                ->where('category_id', $request->input('category_id')))
+            ->when($request->filled('building'), fn (Builder $query) => $query
+                ->where('building', $request->input('building')))
+            ->when($request->filled('condition_status'), fn (Builder $query) => $query
+                ->where('condition_status', $request->input('condition_status')))
+            ->orderBy('name');
     }
 
     public function create()

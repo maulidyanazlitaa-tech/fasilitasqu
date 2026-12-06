@@ -26,12 +26,23 @@ class ReportController extends Controller
      */
     public function index(Request $request)
     {
-        $reports = $this->reportService->getAllReports(
-            Auth::user(),
-            $request->only(['status', 'facility_id'])
-        );
+        $user = $request->user();
+        $reports = $this->reportService->getAllReports($user, $request->only([
+            'status',
+            'facility_id',
+            'search',
+        ]));
+        $reportCounts = Laporan::where('user_id', $user->id)
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+        $totalReports = $reportCounts->sum();
 
-        return view('reports.index', compact('reports'));
+        return view('reports.reporter-index', compact(
+            'reports',
+            'reportCounts',
+            'totalReports'
+        ));
     }
 
     /**
@@ -47,6 +58,10 @@ class ReportController extends Controller
 
         if ($request->filled('status')) {
             $query->where('status', $request->status);
+        }
+
+        if ($request->filled('report_id') && ctype_digit((string) $request->report_id)) {
+            $query->whereKey((int) $request->report_id);
         }
 
         $reports = $query->latest()->paginate(10)->withQueryString();
@@ -78,7 +93,7 @@ class ReportController extends Controller
 
         $selectedFacilityId = $request->query('facility_id');
 
-        return view('reports.create', compact(
+        return view('reports.reporter-create', compact(
             'facilities',
             'selectedFacilityId'
         ));
@@ -113,7 +128,7 @@ class ReportController extends Controller
 
         $report = $this->reportService->getReportById($report->id);
 
-        return view('reports.show', compact('report'));
+        return view('reports.reporter-show', compact('report'));
     }
 
     /**
