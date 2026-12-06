@@ -15,6 +15,7 @@ class AuthService
         return User::create([
             'name' => $data['name'],
             'email' => $data['email'],
+            'nim' => $data['nim'],
             'password' => Hash::make($data['password']),
             'role' => 'masyarakat',
         ]);

@@ -64,6 +64,23 @@
                     </div>
 
                     <div class="field">
+                        <label for="nim">NIM</label>
+                        <div class="input-wrap">
+                            <input
+                                type="text"
+                                id="nim"
+                                name="nim"
+                                value="{{ old('nim') }}"
+                                autocomplete="off"
+                                placeholder="Contoh: F1E324020"
+                                maxlength="255"
+                                pattern="[A-Za-z0-9]+"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="field">
                         <label for="email">Email</label>
                         <div class="input-wrap">
                             <input

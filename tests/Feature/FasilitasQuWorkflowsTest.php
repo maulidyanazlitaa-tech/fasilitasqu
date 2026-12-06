@@ -107,6 +107,7 @@ class FasilitasQuWorkflowsTest extends TestCase
         $this->get(route('register'))
             ->assertOk()
             ->assertSee('Daftar sebagai Pelapor')
+            ->assertSee('name="nim"', false)
             ->assertSee('name="password_confirmation"', false)
             ->assertDontSee('name="role"', false)
             ->assertDontSee('fasilitasqu/assets/app.js');
@@ -114,6 +115,7 @@ class FasilitasQuWorkflowsTest extends TestCase
         $this->post(route('register.process'), [
             'name' => 'Masyarakat Baru',
             'email' => 'masyarakat.baru@example.com',
+            'nim' => 'f1e324020',
             'password' => 'password123',
             'password_confirmation' => 'password123',
         ])->assertRedirect(route('login'))
@@ -121,6 +123,7 @@ class FasilitasQuWorkflowsTest extends TestCase
 
         $user = User::where('email', 'masyarakat.baru@example.com')->firstOrFail();
         $this->assertSame('masyarakat', $user->role);
+        $this->assertSame('F1E324020', $user->nim);
         $this->assertTrue(Hash::check('password123', $user->password));
 
         $this->get(route('login'))
@@ -140,14 +143,22 @@ class FasilitasQuWorkflowsTest extends TestCase
 
     public function test_registration_rejects_invalid_input_and_role_assignment(): void
     {
+        $this->post(route('register.process'), [
+            'name' => 'Pengguna Baru',
+            'email' => 'tanpa.nim@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertSessionHasErrors('nim');
+
         $this->from(route('register'))->post(route('register.process'), [
             'name' => 'A',
             'email' => 'bukan-email',
+            'nim' => 'F1E 324020',
             'password' => 'pendek',
             'password_confirmation' => 'tidak-sama',
             'role' => 'admin',
         ])->assertRedirect(route('register'))
-            ->assertSessionHasErrors(['name', 'email', 'password', 'role']);
+            ->assertSessionHasErrors(['name', 'email', 'nim', 'password', 'role']);
 
         $this->assertDatabaseMissing('users', [
             'email' => 'bukan-email',
@@ -161,9 +172,24 @@ class FasilitasQuWorkflowsTest extends TestCase
         $this->post(route('register.process'), [
             'name' => 'Pengguna Baru',
             'email' => $existingUser->email,
+            'nim' => 'F1E324021',
             'password' => 'password123',
             'password_confirmation' => 'password123',
         ])->assertSessionHasErrors('email');
+    }
+
+    public function test_registration_rejects_duplicate_nim(): void
+    {
+        $existingUser = $this->user('masyarakat');
+        $existingUser->update(['nim' => 'F1E324020']);
+
+        $this->post(route('register.process'), [
+            'name' => 'Pengguna Baru',
+            'email' => 'pengguna.baru@example.com',
+            'nim' => 'f1e324020',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertSessionHasErrors('nim');
     }
 
     public function test_authenticated_users_cannot_access_registration(): void
@@ -177,6 +203,7 @@ class FasilitasQuWorkflowsTest extends TestCase
         $this->post(route('register.process'), [
             'name' => 'Pengguna Baru',
             'email' => 'terlarang@example.com',
+            'nim' => 'F1E324022',
             'password' => 'password123',
             'password_confirmation' => 'password123',
         ])->assertRedirect();
