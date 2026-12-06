@@ -1,7 +1,7 @@
 
 @extends('layouts.fasilitasqu')
 
-@section('title', 'Masuk — FasilitasQu')
+@section('title', 'PUB-02 Login — FasilitasQu')
 @section('page-code', 'PUB-02')
 
 @section('content')
@@ -9,7 +9,7 @@
 
     {{-- PANEL IDENTITAS --}}
     <aside class="login-brand-panel">
-        <a class="text-link logo logo--light" href="{{ route('login') }}">
+        <a class="text-link logo logo--light" href="{{ route('landing') }}">
             <span class="logo-mark">
                 <svg xmlns="http://www.w3.org/2000/svg" width="35" height="35"
                     viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -83,9 +83,10 @@
 
     {{-- PANEL FORM LOGIN --}}
     <main class="login-form-panel">
+        <a class="text-link login-back" href="{{ route('landing') }}">Kembali ke Beranda</a>
 
         <div class="mobile-login-logo">
-            <a class="text-link logo" href="{{ route('login') }}">
+            <a class="text-link logo" href="{{ route('landing') }}">
                 <span>Fasilitas<span class="logo-qu">Qu</span><span class="logo-period">.</span></span>
             </a>
         </div>

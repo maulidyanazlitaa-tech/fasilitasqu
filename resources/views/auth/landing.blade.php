@@ -8,7 +8,8 @@
     <!-- PUB-01 Landing Page — setiap data-layer adalah layer HTML yang dapat diperiksa. -->
     <div class="landing-page" data-screen="PUB-01 Landing Page — Desktop / Mobile">
       <section class="hero" id="beranda" data-layer="Hero" data-layer-id="PUB-01-layer-1">
-        <img class="hero-photo" alt="Ilustrasi gedung kampus Indonesia dengan halaman dan pepohonan" fetchpriority="high" src="../assets/images/campus.jpg">
+        <img class="hero-photo" alt="Gerbang Universitas Jambi" fetchpriority="high" src="{{ asset('fotokampus/unja-gerbang.jpg') }}">
+        <img class="hero-logo" alt="Logo Universitas Jambi" src="{{ asset('fotokampus/unja-logo.png') }}">
         <div class="hero-photo-overlay"></div>
         
 @include('layouts.partials.navbar-publik')
@@ -27,11 +28,11 @@
             Universitas Jambi — cepat, terpusat, dan transparan.
           </p>
           <div class="hero-buttons">
-            <a class="button button--primary button--lg" href="PUB-02.html">
+            <a class="button button--primary button--lg" href="{{ route('login') }}">
               Laporkan Kerusakan
               <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true">
                 <path d="M7 7h10v10"></path>
-                <path d="M7 17 17 7"></path></svg></a><a class="button button--outline button--lg" href="PUB-02.html"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-map" aria-hidden="true">
+                <path d="M7 17 17 7"></path></svg></a><a class="button button--outline button--lg" href="{{ route('login') }}"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-map" aria-hidden="true">
                 <path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"></path>
                 <path d="M15 5.764v15"></path>
                 <path d="M9 3.236v15"></path>
@@ -140,7 +141,7 @@
         </div>
       </section>
       <section class="category-section section-space container" id="fasilitas" data-layer="Section/Kategori Fasilitas" data-layer-id="PUB-01-layer-13">
-        <div class="section-heading centered">
+        <div class="section-heading centered category-heading-panel">
           <div class="eyebrow">
             <span class="eyebrow-line"></span>FASILITAS KAMPUS<span class="eyebrow-line"></span>
           </div>
@@ -149,7 +150,7 @@
           </h2>
           <p>Kategori Fasilitas yang Dapat Dilaporkan</p>
         </div>
-        <div class="category-grid" data-layer="Grid/Kategori" data-layer-id="PUB-01-layer-15">
+        <div class="category-grid" data-layer="Grid/Kategori" data-layer-id="PUB-01-layer-15" style="--category-background-image: url('{{ asset('fotokampus/unja-fasilitas.jpg') }}')">
           <div class="category-item" data-layer="Card/Kategori — Toilet &amp; Saluran Air" data-layer-id="PUB-01-layer-16">
             <div class="category-icon">
               <svg xmlns="http://www.w3.org/2000/svg" width="31" height="31" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-droplets" aria-hidden="true">
