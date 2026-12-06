@@ -57,30 +57,29 @@ class DashboardController extends Controller
      */
     public function masyarakat(Request $request)
     {
-        $userId = $request->user()->id;
+        $user = $request->user();
 
-        $reports = Laporan::with([
+        $reports = $user->reports()->with([
             'fasilitas.kategori',
             'photos',
         ])
-            ->where('user_id', $userId)
             ->latest()
             ->limit(3)
             ->get();
 
         $this->attachPriorities($reports);
 
-        $totalReports = Laporan::where('user_id', $userId)->count();
+        $totalReports = $user->reports()->count();
 
-        $pendingReports = Laporan::where('user_id', $userId)
+        $pendingReports = $user->reports()
             ->where('status', 'menunggu_verifikasi')
             ->count();
 
-        $inProgressReports = Laporan::where('user_id', $userId)
+        $inProgressReports = $user->reports()
             ->where('status', 'dalam_penanganan')
             ->count();
 
-        $completedReports = Laporan::where('user_id', $userId)
+        $completedReports = $user->reports()
             ->where('status', 'selesai')
             ->count();
 
