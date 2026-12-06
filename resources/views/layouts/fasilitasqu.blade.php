@@ -4,6 +4,9 @@
     $laravelPages = [
         'PUB-02',
         'PUB-03',
+        
+    $laravelDashboardPages = [
+        'PUB-02',
         'PEL-01',
         'PEL-02',
         'PEL-03',

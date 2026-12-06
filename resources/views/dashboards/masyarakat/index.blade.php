@@ -164,6 +164,58 @@
                     @endforelse
                 </div>
             </section>
+                <a class="text-link" href="{{ route('reports.index') }}">Lihat Semua<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true">
+                    <path d="M5 12h14"></path>
+                    <path d="m12 5 7 7-7 7"></path></svg></a>
+              </div>
+              <div class="card-grid" data-layer="Grid/Kartu" data-layer-id="PEL-01-layer-11">
+                @forelse ($reports as $report)
+                  @php
+                    $statusLabels = ['menunggu_verifikasi' => 'Menunggu Verifikasi', 'terverifikasi' => 'Terverifikasi', 'dalam_penanganan' => 'Dalam Penanganan', 'selesai' => 'Selesai', 'ditolak' => 'Ditolak'];
+                    $statusClasses = ['menunggu_verifikasi' => 'badge--waiting', 'terverifikasi' => 'badge--verified', 'dalam_penanganan' => 'badge--verified', 'selesai' => 'badge--verified', 'ditolak' => 'badge--rejected'];
+                  @endphp
+                  <article class="report-card">
+                    <div class="report-card-top"><span class="report-id">#{{ $report->id }}</span><span class="badge {{ $statusClasses[$report->status] ?? 'badge--waiting' }}">{{ $statusLabels[$report->status] ?? $report->status }}</span></div>
+                    <h4 class="title title--4"><a class="text-link" href="{{ route('reports.show', $report) }}">{{ $report->fasilitas?->name ?? 'Fasilitas tidak tersedia' }}</a></h4>
+                    <p class="muted">{{ \Illuminate\Support\Str::limit($report->description, 100) }}</p>
+                    <div class="report-card-footer"><span>{{ $report->created_at?->format('d M Y') }}</span><a class="text-link" href="{{ route('reports.show', $report) }}">Lihat Detail</a></div>
+                  </article>
+                @empty
+                  <p class="muted">Kamu belum mengirim laporan. Laporan yang dibuat akan tampil di sini.</p>
+                @endforelse
+              </div></section>
+            <section class="app-section" data-layer="Section" data-layer-id="PEL-01-layer-18">
+              <div class="section-bar">
+                <div>
+                  <h3 class="title title--3" data-layer="Teks/Subjudul — Fasilitas yang Perlu Perhatian" data-layer-id="PEL-01-layer-19">
+                    Fasilitas yang Perlu Perhatian
+                  </h3>
+                  <p class="muted">Bantu kami mengenali kerusakan di sekitarmu.</p>
+                </div>
+                <a class="text-link" href="{{ asset('fasilitasqu/pages/PEL-02.html') }}">Lihat Fasilitas<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true">
+                    <path d="M5 12h14"></path>
+                    <path d="m12 5 7 7-7 7"></path></svg></a>
+              </div>
+              <div class="card-grid" data-layer="Grid/Kartu" data-layer-id="PEL-01-layer-20">
+                @forelse ($facilities as $facility)
+                  @php
+                    $conditionLabel = ['baik' => 'Baik', 'rusak' => 'Rusak', 'dalam_perbaikan' => 'Dalam Perbaikan'][$facility->condition_status] ?? $facility->condition_status;
+                    $conditionClass = $facility->condition_status === 'rusak' ? 'condition--broken' : 'condition--repair';
+                  @endphp
+                  <article class="facility-card">
+                    <div class="facility-card-photo"><img alt="{{ $facility->name }}" loading="lazy" src="{{ asset('fasilitasqu/assets/images/classroom.jpg') }}"><span class="badge condition {{ $conditionClass }}"><span class="badge-dot"></span>{{ $conditionLabel }}</span></div>
+                    <div class="facility-card-body">
+                      <div class="facility-card-category">{{ $facility->kategori?->name ?? 'Tanpa kategori' }}</div>
+                      <h4 class="title title--4"><a class="text-link" href="{{ asset('fasilitasqu/pages/PEL-02.html') }}">{{ $facility->name }}</a></h4>
+                      <p class="facility-card-location">{{ $facility->building }}</p>
+                      <div class="facility-card-actions"><a class="button button--outline button--sm" href="{{ asset('fasilitasqu/pages/PEL-02.html') }}">Detail</a><a class="button button--primary button--sm" href="{{ route('reports.create', ['facility_id' => $facility->id]) }}">Laporkan</a></div>
+                    </div>
+                  </article>
+                @empty
+                  <p class="muted">Belum ada fasilitas yang memerlukan perhatian.</p>
+                @endforelse
+              </div></section>
+          </div>
         </div>
     </main>
 

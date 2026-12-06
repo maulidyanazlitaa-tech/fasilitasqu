@@ -1917,24 +1917,25 @@
 }
 .login-brand-content {
   margin-block: auto;
-  padding-top: 56px;
+  padding-top: 32px;
 }
 .login-brand-content > .eyebrow {
   color: var(--white-soft);
   font-size: 10px;
 }
 .login-brand-content > .title {
-  letter-spacing: -2px;
-  margin-top: 24px;
-  font-size: 48px;
+  letter-spacing: -1.8px;
+  margin-top: 20px;
+  font-size: 46px;
   font-weight: 600;
-  line-height: 58px;
+  line-height: 1.18;
 }
 .login-brand-content > p {
   color: var(--white-soft);
-  margin-top: 24px;
+  max-width: 380px;
+  margin-top: 18px;
   font-size: 15px;
-  line-height: 26px;
+  line-height: 25px;
 }
 .login-illustration {
   max-width: 460px;
@@ -2031,44 +2032,7 @@
 .login-submit {
   justify-content: space-between;
   width: 100%;
-  margin-top: 8px;
-}
-.demo-divider {
-  color: var(--muted);
-  justify-content: center;
-  align-items: center;
-  gap: 12px;
-  margin: 32px 0 24px;
-  font-size: 10px;
-  display: flex;
-}
-.demo-divider > span {
-  background: var(--border);
-  flex: 1;
-  height: 1px;
-}
-.demo-role-grid {
-  flex-direction: column;
-  gap: 10px;
-  display: flex;
-}
-.demo-role-grid .button {
-  border-color: var(--border);
-  justify-content: flex-start;
-  width: 100%;
-  min-height: 44px;
-  font-size: 12px;
-  font-weight: 500;
-}
-.demo-role-grid .button svg:last-child {
-  margin-left: auto;
-}
-.login-demo-note {
-  color: var(--muted);
-  text-align: center;
-  margin-top: 24px;
-  font-size: 10px;
-  line-height: 18px;
+  margin-top: 4px;
 }
 .login-footer {
   color: var(--muted);
@@ -6516,12 +6480,6 @@
   }
   .login-form-content > .eyebrow {
     font-size: 8px;
-  }
-  .demo-divider {
-    margin-block: 28px 20px;
-  }
-  .login-demo-note {
-    font-size: 9px;
   }
   .login-footer {
     gap: 16px;
