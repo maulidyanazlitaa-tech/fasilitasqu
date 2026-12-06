@@ -42,10 +42,7 @@
           </div>
           <div class="footer-bottom">
             <span>Program Studi Informatika · Fakultas Sains dan Teknologi · Universitas Jambi · ©
-              2026</span><a class="text-link" href="../index.html#alur">Jelajahi prototype
-              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true">
-                <path d="M5 12h14"></path>
-                <path d="m12 5 7 7-7 7"></path></svg></a>
+              2026</span>
           </div>
         </div>
       </footer>

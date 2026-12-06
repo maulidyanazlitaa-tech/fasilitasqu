@@ -7,7 +7,7 @@
 
     <!-- PEL-07 Laporan Saya — setiap data-layer adalah layer HTML yang dapat diperiksa. -->
     <div class="reporter-app">
-      
+
 @include('layouts.partials.navbar-pelapor')
 
       <main class="reporter-main" data-layer="Konten/Halaman Pelapor" data-layer-id="PEL-07-layer-3">
@@ -363,14 +363,14 @@
           </div>
         </div>
       </main>
-      
+
 @include('layouts.partials.footer-pelapor')
 
-      
+
 @include('layouts.partials.navigasi-mobile')
 
     </div>
-  
+
 
 
 @endsection

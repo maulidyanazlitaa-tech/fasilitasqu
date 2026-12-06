@@ -7,11 +7,11 @@
 
     <!-- ADM-05b Detail & Perbarui Status — setiap data-layer adalah layer HTML yang dapat diperiksa. -->
     <div class="dashboard-app">
-      
+
 @include('layouts.partials.sidebar-admin')
 
       <div class="dashboard-body">
-        
+
 @include('layouts.partials.topbar-admin')
 
         <main class="dashboard-main" data-layer="Konten/Halaman Dashboard" data-layer-id="ADM-05b-layer-6">
@@ -326,12 +326,12 @@
             </div>
           </div>
         </main>
-        
+
 @include('layouts.partials.footer-admin')
 
       </div>
     </div>
-  
+
 
 
 @endsection
