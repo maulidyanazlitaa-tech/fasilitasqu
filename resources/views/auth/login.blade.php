@@ -41,8 +41,7 @@
             </h2>
 
             <p>
-                Sampaikan kepedulianmu.<br>
-                Kami bantu wujudkan perubahannya.
+                Sampaikan kepedulianmu. Kami bantu wujudkan perubahannya.
             </p>
 
             <div class="login-illustration">
@@ -174,85 +173,6 @@
                         <path d="m12 5 7 7-7 7"></path>
                     </svg>
                 </button>
-
-                {{-- PEMILIHAN ROLE --}}
-                <div class="demo-divider">
-                    <span></span>
-                    MASUK SESUAI PERAN
-                    <span></span>
-                </div>
-
-                <div class="demo-role-grid">
-
-                    {{-- MASYARAKAT --}}
-                    <button
-                        class="button button--outline button--md"
-                        type="submit"
-                        name="login_as"
-                        value="masyarakat">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
-                            viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="8" r="5"></circle>
-                            <path d="M20 21a8 8 0 0 0-16 0"></path>
-                        </svg>
-                        Masuk sebagai Pelapor
-                        <span aria-hidden="true">↗</span>
-                    </button>
-
-                    {{-- ADMIN --}}
-                    <button
-                        class="button button--outline button--md"
-                        type="submit"
-                        name="login_as"
-                        value="admin">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
-                            viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                            <path d="m9 12 2 2 4-4"></path>
-                        </svg>
-                        Masuk sebagai Admin
-                        <span aria-hidden="true">↗</span>
-                    </button>
-
-                    {{-- PETUGAS --}}
-                    <button
-                        class="button button--outline button--md"
-                        type="submit"
-                        name="login_as"
-                        value="petugas">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
-                            viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.1-3.1a6 6 0 0 1-8.3 7.1l-7.9 7.9a2 2 0 0 1-2.8-2.8l7.9-7.9a6 6 0 0 1 7.1-8.3z"></path>
-                        </svg>
-                        Masuk sebagai Petugas
-                        <span aria-hidden="true">↗</span>
-                    </button>
-
-                    {{-- KOORDINATOR --}}
-                    <button
-                        class="button button--outline button--md"
-                        type="submit"
-                        name="login_as"
-                        value="koordinator">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
-                            viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M3 3v18h18"></path>
-                            <path d="m19 9-5 5-4-4-5 5"></path>
-                        </svg>
-                        Masuk sebagai Koordinator
-                        <span aria-hidden="true">↗</span>
-                    </button>
-
-                </div>
-
-                <p class="login-demo-note">
-                    Pilih peran sesuai akun yang terdaftar.
-                    Masukkan email dan password untuk melanjutkan.
-                </p>
 
             </form>
         </div>
