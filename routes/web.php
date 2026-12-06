@@ -7,15 +7,11 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\FacilityController;
 use App\Http\Controllers\ReportController;
 
-// Prototype HTML lama menggunakan tautan seperti PUB-02.html.
-// Alihkan ke lokasi statis sebenarnya agar tautan lama tidak menjadi 404.
-Route::get('/{prototypePage}.html', function (string $prototypePage) {
-    $prototypePath = public_path("fasilitasqu/pages/{$prototypePage}.html");
-
-    abort_unless(is_file($prototypePath), 404);
-
-    return redirect("/fasilitasqu/pages/{$prototypePage}.html");
-})->where('prototypePage', '[A-Za-z]+-[A-Za-z0-9]+');
+// Alihkan hanya URL login prototype lama ke autentikasi Laravel.
+Route::redirect('/PUB-02.html', '/login');
+Route::redirect('/PUB-02b.html', '/login');
+Route::redirect('/fasilitasqu/pages/PUB-02.html', '/login');
+Route::redirect('/fasilitasqu/pages/PUB-02b.html', '/login');
 
 Route::get('/', function () {
     return view('auth.landing');

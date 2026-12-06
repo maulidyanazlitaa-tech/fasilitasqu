@@ -152,6 +152,31 @@
                             >
                         </div>
                     </div>
+                    <button
+                        class="button button--ghost button--md password-toggle"
+                        type="button"
+                        data-password-toggle
+                        aria-label="Tampilkan password"
+                        aria-controls="password"
+                        aria-pressed="false"
+                    >
+                        <svg data-password-icon="hidden" xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                            aria-hidden="true">
+                            <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                        <svg data-password-icon="visible" xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                            aria-hidden="true" hidden>
+                            <path d="m3 3 18 18"></path>
+                            <path d="M10.58 10.58a2 2 0 0 0 2.83 2.83"></path>
+                            <path d="M9.88 5.09A10.76 10.76 0 0 1 12 4.88c5 0 8.27 4.12 9.5 6.12a1.8 1.8 0 0 1 0 2 15.5 15.5 0 0 1-2.11 2.7"></path>
+                            <path d="M6.61 6.61A15.4 15.4 0 0 0 2.5 11a1.8 1.8 0 0 0 0 2c1.23 2 4.5 6.12 9.5 6.12a10.7 10.7 0 0 0 5.39-1.46"></path>
+                        </svg>
+                    </button>
                 </div>
 
                 {{-- INGAT SAYA --}}
@@ -184,4 +209,34 @@
 
     </main>
 </div>
+<script>
+    const initializePasswordToggle = () => {
+        const passwordInput = document.getElementById('password');
+        const passwordToggle = document.querySelector('[data-password-toggle]');
+        const hiddenIcon = passwordToggle?.querySelector('[data-password-icon="hidden"]');
+        const visibleIcon = passwordToggle?.querySelector('[data-password-icon="visible"]');
+
+        if (!passwordInput || !passwordToggle) return;
+
+        passwordToggle.addEventListener('click', () => {
+            const showPassword = passwordInput.type === 'password';
+
+            passwordInput.type = showPassword ? 'text' : 'password';
+            passwordToggle.setAttribute('aria-pressed', String(showPassword));
+            passwordToggle.setAttribute(
+                'aria-label',
+                showPassword ? 'Sembunyikan password' : 'Tampilkan password'
+            );
+
+            if (hiddenIcon) hiddenIcon.hidden = showPassword;
+            if (visibleIcon) visibleIcon.hidden = !showPassword;
+        });
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initializePasswordToggle, { once: true });
+    } else {
+        initializePasswordToggle();
+    }
+</script>
 @endsection

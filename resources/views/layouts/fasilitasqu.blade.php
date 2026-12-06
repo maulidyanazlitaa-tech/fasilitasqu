@@ -2,6 +2,7 @@
     $pageCode = trim($__env->yieldContent('page-code'));
 
     $laravelDashboardPages = [
+        'PUB-02',
         'PEL-01',
         'ADM-01',
         'PTG-01',
