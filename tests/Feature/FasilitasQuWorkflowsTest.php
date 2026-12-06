@@ -9,6 +9,7 @@ use App\Models\Laporan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -74,6 +75,90 @@ class FasilitasQuWorkflowsTest extends TestCase
             'password' => 'password',
             'login_as' => 'petugas',
         ])->assertSessionHasErrors('email');
+    }
+
+    public function test_public_registration_creates_a_citizen_account_that_can_log_in(): void
+    {
+        $this->get(route('register'))
+            ->assertOk()
+            ->assertSee('Daftar sebagai Pelapor')
+            ->assertSee('name="password_confirmation"', false)
+            ->assertDontSee('name="role"', false)
+            ->assertDontSee('fasilitasqu/assets/app.js');
+
+        $this->post(route('register.process'), [
+            'name' => 'Masyarakat Baru',
+            'email' => 'masyarakat.baru@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertRedirect(route('login'))
+            ->assertSessionHas('success', 'Registrasi berhasil. Silakan masuk dengan akun Anda.');
+
+        $user = User::where('email', 'masyarakat.baru@example.com')->firstOrFail();
+        $this->assertSame('masyarakat', $user->role);
+        $this->assertTrue(Hash::check('password123', $user->password));
+
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('Registrasi berhasil. Silakan masuk dengan akun Anda.')
+            ->assertSee('Daftar sebagai Pelapor')
+            ->assertDontSee('fasilitasqu/assets/app.js');
+
+        $this->post(route('login.process'), [
+            'email' => $user->email,
+            'password' => 'password123',
+        ])->assertRedirect(route('dashboard'));
+
+        $this->assertAuthenticatedAs($user);
+        $this->get(route('dashboard'))->assertRedirect(route('dashboard.masyarakat'));
+    }
+
+    public function test_registration_rejects_invalid_input_and_role_assignment(): void
+    {
+        $this->from(route('register'))->post(route('register.process'), [
+            'name' => 'A',
+            'email' => 'bukan-email',
+            'password' => 'pendek',
+            'password_confirmation' => 'tidak-sama',
+            'role' => 'admin',
+        ])->assertRedirect(route('register'))
+            ->assertSessionHasErrors(['name', 'email', 'password', 'role']);
+
+        $this->assertDatabaseMissing('users', [
+            'email' => 'bukan-email',
+        ]);
+    }
+
+    public function test_registration_rejects_duplicate_email(): void
+    {
+        $existingUser = $this->user('masyarakat');
+
+        $this->post(route('register.process'), [
+            'name' => 'Pengguna Baru',
+            'email' => $existingUser->email,
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertSessionHasErrors('email');
+    }
+
+    public function test_authenticated_users_cannot_access_registration(): void
+    {
+        $admin = $this->user('admin');
+
+        $this->actingAs($admin)
+            ->get(route('register'))
+            ->assertRedirect();
+
+        $this->post(route('register.process'), [
+            'name' => 'Pengguna Baru',
+            'email' => 'terlarang@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertRedirect();
+
+        $this->assertDatabaseMissing('users', [
+            'email' => 'terlarang@example.com',
+        ]);
     }
 
     public function test_category_crud_validation_and_in_use_protection(): void

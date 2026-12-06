@@ -1,7 +1,9 @@
 @php
     $pageCode = trim($__env->yieldContent('page-code'));
 
-    $laravelDashboardPages = [
+    $laravelPages = [
+        'PUB-02',
+        'PUB-03',
         'PEL-01',
         'ADM-01',
         'PTG-01',
@@ -20,7 +22,7 @@
     <link rel="stylesheet" href="{{ asset('fasilitasqu/assets/styles.css') }}">
     <link rel="stylesheet" href="{{ asset('fasilitasqu/assets/prototype.css') }}">
 
-    @if (!in_array($pageCode, $laravelDashboardPages, true))
+    @if (!in_array($pageCode, $laravelPages, true))
       <script defer src="{{ asset('fasilitasqu/assets/app.js') }}"></script>
     @endif
   </head>

@@ -28,6 +28,12 @@ Route::middleware('guest')->group(function () {
 
     Route::post('/login', [WebAuthController::class, 'login'])
         ->name('login.process');
+
+    Route::get('/register', [WebAuthController::class, 'showRegister'])
+        ->name('register');
+
+    Route::post('/register', [WebAuthController::class, 'register'])
+        ->name('register.process');
 });
 
 // SEMUA ROUTE PENGGUNA LOGIN

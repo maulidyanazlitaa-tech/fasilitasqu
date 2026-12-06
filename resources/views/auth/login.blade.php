@@ -62,26 +62,40 @@
             Masuk ke FasilitasQu
           </h1>
           <p class="muted">Satu langkah lebih dekat ke kampus yang lebih baik.</p>
-          <form novalidate="" data-layer="Form" data-layer-id="PUB-02-layer-5">
+
+          @if (session('success'))
+            <div class="alert alert--success" role="status">{{ session('success') }}</div>
+          @endif
+
+          @if ($errors->any())
+            <div class="alert alert--error" role="alert">
+              @foreach ($errors->all() as $error)
+                <p>{{ $error }}</p>
+              @endforeach
+            </div>
+          @endif
+
+          <form action="{{ route('login.process') }}" method="POST" data-layer="Form" data-layer-id="PUB-02-layer-5">
+            @csrf
             <div class="field" data-layer="Form/Isian — Email" data-layer-id="PUB-02-layer-6">
-              <label for="_r_7_">Email</label>
+              <label for="email">Email</label>
               <div class="input-wrap">
-                <input autocomplete="email" placeholder="nama@unja.ac.id" id="_r_7_" class="" aria-invalid="false" type="email" value="" data-field="0">
+                <input autocomplete="email" placeholder="nama@unja.ac.id" id="email" name="email" type="email" value="{{ old('email') }}" required>
               </div>
             </div>
             <div class="password-field">
               <div class="field" data-layer="Form/Isian — Password" data-layer-id="PUB-02-layer-7">
-                <label for="_r_8_">Password</label>
+                <label for="password">Password</label>
                 <div class="input-wrap">
-                  <input autocomplete="current-password" placeholder="Masukkan password Anda" id="_r_8_" class="" aria-invalid="false" type="password" value="" data-field="1">
+                  <input autocomplete="current-password" placeholder="Masukkan password Anda" id="password" name="password" type="password" required>
                 </div>
               </div>
-              <button class="button button--ghost button--md" type="button" aria-label="Tampilkan password">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-eye" aria-hidden="true">
-                  <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path>
-                  <circle cx="12" cy="12" r="3"></circle>
-                </svg>
-              </button>
+            </div>
+            <div class="field">
+              <label>
+                <input type="checkbox" name="remember" value="1">
+                Ingat saya
+              </label>
             </div>
             <button class="button button--primary button--lg login-submit" type="submit">
               Masuk
@@ -91,6 +105,10 @@
               </svg>
             </button>
           </form>
+          <p class="login-demo-note">
+            Belum punya akun?
+            <a class="text-link" href="{{ route('register') }}">Daftar sebagai Pelapor</a>
+          </p>
           <div class="demo-divider"><span></span>Khusus demo prototype<span></span></div>
           <div class="demo-role-grid" data-layer="Navigasi/Empat Peran" data-layer-id="PUB-02-layer-8">
             <a class="button button--outline button--md" href="PEL-01.html"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user-round lucide-user-2" aria-hidden="true">
@@ -140,62 +158,3 @@
       </main>
     </div>
 @endsection
-
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - FasilitasQu</title>
-</head>
-<body>
-
-    <h1>Login FasilitasQu</h1>
-
-    @if (session('success'))
-        <p>{{ session('success') }}</p>
-    @endif
-
-    @if ($errors->any())
-        <div>
-            @foreach ($errors->all() as $error)
-                <p>{{ $error }}</p>
-            @endforeach
-        </div>
-    @endif
-
-    <form action="{{ route('login.process') }}" method="POST">
-        @csrf
-
-        <div>
-            <label for="email">Email</label>
-            <input
-                type="email"
-                id="email"
-                name="email"
-                value="{{ old('email') }}"
-                required
-            >
-        </div>
-
-        <div>
-            <label for="password">Password</label>
-            <input
-                type="password"
-                id="password"
-                name="password"
-                required
-            >
-        </div>
-
-        <div>
-            <label>
-                <input type="checkbox" name="remember" value="1">
-                Ingat saya
-            </label>
-        </div>
-
-        <button type="submit">Login</button>
-    </form>
-</body>
-</html>
