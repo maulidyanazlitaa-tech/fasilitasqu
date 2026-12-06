@@ -2,13 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\RegisterRequest;
 use App\Models\User;
+use App\Services\AuthService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
 class WebAuthController extends Controller
 {
+    public function __construct(private AuthService $authService)
+    {}
+
     /**
      * Menampilkan halaman registrasi masyarakat.
      */
@@ -18,31 +23,11 @@ class WebAuthController extends Controller
     }
 
     /**
-     * Membuat akun baru dengan role masyarakat.
+     * Memproses registrasi masyarakat.
      */
-    public function register(Request $request)
+    public function register(RegisterRequest $request)
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'min:3', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'role' => ['prohibited'],
-        ], [
-            'name.required' => 'Nama wajib diisi.',
-            'name.min' => 'Nama minimal 3 karakter.',
-            'email.email' => 'Format email tidak valid.',
-            'email.unique' => 'Email sudah terdaftar.',
-            'password.min' => 'Password minimal 8 karakter.',
-            'password.confirmed' => 'Konfirmasi password tidak sama.',
-            'role.prohibited' => 'Role akun ditentukan oleh sistem.',
-        ]);
-
-        User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
-            'role' => 'masyarakat',
-        ]);
+        $this->authService->register($request->validated());
 
         return redirect()
             ->route('login')
@@ -92,8 +77,8 @@ class WebAuthController extends Controller
             return back()
                 ->withErrors([
                     'email' => 'Akun ini tidak terdaftar sebagai '
-                        . $this->roleLabel($requestedRole)
-                        . '. Silakan pilih peran yang sesuai dengan akun Anda.',
+                        .$this->roleLabel($requestedRole)
+                        .'. Silakan pilih peran yang sesuai dengan akun Anda.',
                 ])
                 ->onlyInput('email');
         }

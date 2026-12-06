@@ -1,11 +1,11 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\WebAuthController;
-use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FacilityController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\WebAuthController;
+use Illuminate\Support\Facades\Route;
 
 // Prototype HTML lama menggunakan tautan seperti PUB-02.html.
 // Alihkan ke lokasi statis sebenarnya agar tautan lama tidak menjadi 404.
