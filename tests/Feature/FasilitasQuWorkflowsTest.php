@@ -3,12 +3,12 @@
 namespace Tests\Feature;
 
 use App\Models\Fasilitas;
-use App\Models\Foto;
 use App\Models\Kategori;
 use App\Models\Laporan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -75,6 +75,13 @@ class FasilitasQuWorkflowsTest extends TestCase
 
     public function test_login_checks_role_and_logout_invalidates_session(): void
     {
+        foreach (['PUB-02', 'PUB-02b'] as $prototypeLoginPage) {
+            $this->get("/{$prototypeLoginPage}.html")
+                ->assertRedirect(route('login'));
+        }
+        $this->get('/ADM-01.html')
+            ->assertRedirect('/fasilitasqu/pages/ADM-01.html');
+
         foreach (['masyarakat', 'admin', 'petugas', 'koordinator'] as $role) {
             $user = $this->user($role);
 
@@ -85,7 +92,7 @@ class FasilitasQuWorkflowsTest extends TestCase
             ])->assertRedirect(route('dashboard'));
 
             $this->assertAuthenticatedAs($user);
-            $this->get(route('dashboard'))->assertRedirect(route('dashboard.' . $role));
+            $this->get(route('dashboard'))->assertRedirect(route('dashboard.'.$role));
             $this->post(route('logout'))->assertRedirect(route('landing'));
             $this->assertGuest();
             $this->get(route('landing'))
@@ -99,6 +106,252 @@ class FasilitasQuWorkflowsTest extends TestCase
             'password' => 'password',
             'login_as' => 'petugas',
         ])->assertSessionHasErrors('email');
+    }
+
+    public function test_public_registration_creates_a_citizen_account_that_can_log_in(): void
+    {
+        $this->get(route('register'))
+            ->assertOk()
+            ->assertSee('Daftar sebagai Pelapor')
+            ->assertSee('name="nim"', false)
+            ->assertSee('name="password_confirmation"', false)
+            ->assertDontSee('name="role"', false)
+            ->assertDontSee('fasilitasqu/assets/app.js');
+
+        $this->post(route('register.process'), [
+            'name' => 'Masyarakat Baru',
+            'email' => 'masyarakat.baru@example.com',
+            'nim' => 'f1e324020',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertRedirect(route('login'))
+            ->assertSessionHas(
+                'success',
+                'Registrasi berhasil. Akun Anda menunggu pemeriksaan NIM oleh admin.'
+            );
+
+        $user = User::where('email', 'masyarakat.baru@example.com')->firstOrFail();
+        $this->assertSame('masyarakat', $user->role);
+        $this->assertSame('F1E324020', $user->nim);
+        $this->assertSame('pending', $user->account_status);
+        $this->assertTrue(Hash::check('password123', $user->password));
+
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('Registrasi berhasil. Akun Anda menunggu pemeriksaan NIM oleh admin.')
+            ->assertSee('Daftar sebagai Pelapor')
+            ->assertDontSee('fasilitasqu/assets/app.js');
+
+        $this->post(route('login.process'), [
+            'email' => $user->email,
+            'password' => 'password123',
+        ])->assertRedirect(route('dashboard'));
+
+        $this->assertAuthenticatedAs($user);
+        $this->get(route('dashboard'))->assertRedirect(route('dashboard.masyarakat'));
+        $this->get(route('dashboard.masyarakat'))
+            ->assertOk()
+            ->assertSee('Halo, Masyarakat Baru')
+            ->assertDontSee('Aulia Rahman')
+            ->assertSee('Status Verifikasi Akun')
+            ->assertSee('Menunggu pemeriksaan NIM oleh admin')
+            ->assertDontSee('Laporkan Kerusakan');
+    }
+
+    public function test_reports_require_admin_approval_of_nim(): void
+    {
+        $user = $this->user('masyarakat');
+        $user->update([
+            'account_status' => 'pending',
+            'nim' => 'F1E324020',
+        ]);
+
+        $this->actingAs($user->fresh())
+            ->get(route('reports.create'))
+            ->assertRedirect(route('dashboard.masyarakat'))
+            ->assertSessionHas('status', 'account-pending');
+
+        $this->actingAs($user->fresh())
+            ->post(route('reports.store'), [])
+            ->assertRedirect(route('dashboard.masyarakat'));
+
+        $user->update(['account_status' => 'rejected']);
+        $this->actingAs($user->fresh())
+            ->get(route('reports.create'))
+            ->assertRedirect(route('dashboard.masyarakat'))
+            ->assertSessionHas('status', 'account-rejected');
+
+        $user->update(['account_status' => 'approved']);
+        $this->actingAs($user->fresh())
+            ->get(route('reports.create'))
+            ->assertOk();
+    }
+
+    public function test_admin_can_approve_or_reject_pending_accounts(): void
+    {
+        $admin = $this->user('admin');
+        $approvedUser = $this->user('masyarakat');
+        $approvedUser->update([
+            'nim' => 'F1E324020',
+            'account_status' => 'pending',
+        ]);
+        $approvedUser->email_verified_at = null;
+        $approvedUser->save();
+        $facility = $this->facility();
+        $pendingReport = $this->report($approvedUser, $facility, [
+            'description' => 'Kursi kelas rusak.',
+        ]);
+        $verifiedReport = $this->report(
+            $approvedUser,
+            $facility,
+            ['status' => 'terverifikasi', 'description' => 'Laporan yang sudah diproses.']
+        );
+
+        $rejectedUser = $this->user('masyarakat');
+        $rejectedUser->update([
+            'nim' => 'F1E324021',
+            'account_status' => 'pending',
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->get(route('admin.account-verifications.index'))
+            ->assertOk()
+            ->assertSee('F1E324020')
+            ->assertSee('F1E324021')
+            ->assertSee('href="'.route('admin.account-verifications.index').'"', false)
+            ->assertSee('<span>Antrian Verifikasi</span>', false)
+            ->assertDontSee('Antrian Verifikasi Akun')
+            ->assertSee('href="'.route('admin.reports.index').'"', false)
+            ->assertSee('report_id='.$pendingReport->id, false)
+            ->assertSee('Antrian Verifikasi Laporan Fasilitas')
+            ->assertSee('Kursi kelas rusak.')
+            ->assertDontSee('Laporan yang sudah diproses.')
+            ->assertDontSee('fasilitasqu/assets/app.js');
+        $response->assertViewHas(
+            'pendingReports',
+            fn ($reports) => $reports->pluck('id')->all() === [$pendingReport->id]
+        );
+
+        $this->get(route('admin.account-verifications.index', [
+            'search' => 'Lampu Koridor',
+            'category_id' => $facility->category_id,
+            'report_date' => $pendingReport->created_at->format('Y-m-d'),
+        ]))
+            ->assertOk()
+            ->assertSee('Kursi kelas rusak.')
+            ->assertDontSee('Laporan yang sudah diproses.');
+
+        $this->get(route('admin.reports.index', [
+            'status' => 'menunggu_verifikasi',
+            'report_id' => $pendingReport->id,
+        ]))
+            ->assertOk()
+            ->assertSee('Kursi kelas rusak.')
+            ->assertDontSee('Laporan yang sudah diproses.');
+
+        $this->post(route('admin.account-verifications.decide', $approvedUser), [
+            'decision' => 'approved',
+        ])->assertRedirect(route('admin.account-verifications.index'));
+
+        $this->assertDatabaseHas('users', [
+            'id' => $approvedUser->id,
+            'account_status' => 'approved',
+            'account_reviewed_by' => $admin->id,
+        ]);
+        $this->assertTrue($approvedUser->fresh()->canSubmitReports());
+        $this->actingAs($approvedUser->fresh())
+            ->get(route('dashboard.masyarakat'))
+            ->assertOk()
+            ->assertSee('Sudah Terverifikasi')
+            ->assertSee('Akun telah disetujui admin. Kamu sudah dapat membuat laporan.')
+            ->assertDontSee('NIM telah disetujui admin.')
+            ->assertSee('account-verification-panel')
+            ->assertSee('Laporkan Kerusakan');
+        $this->get(route('reports.create'))->assertOk();
+
+        $this->actingAs($admin);
+        $this->post(route('admin.account-verifications.decide', $rejectedUser), [
+            'decision' => 'rejected',
+            'rejection_reason' => 'NIM tidak ditemukan.',
+        ])->assertRedirect(route('admin.account-verifications.index'));
+
+        $this->assertDatabaseHas('users', [
+            'id' => $rejectedUser->id,
+            'account_status' => 'rejected',
+            'account_rejection_reason' => 'NIM tidak ditemukan.',
+        ]);
+    }
+
+    public function test_registration_rejects_invalid_input_and_role_assignment(): void
+    {
+        $this->post(route('register.process'), [
+            'name' => 'Pengguna Baru',
+            'email' => 'tanpa.nim@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertSessionHasErrors('nim');
+
+        $this->from(route('register'))->post(route('register.process'), [
+            'name' => 'A',
+            'email' => 'bukan-email',
+            'nim' => 'F1E 324020',
+            'password' => 'pendek',
+            'password_confirmation' => 'tidak-sama',
+            'role' => 'admin',
+        ])->assertRedirect(route('register'))
+            ->assertSessionHasErrors(['name', 'email', 'nim', 'password', 'role']);
+
+        $this->assertDatabaseMissing('users', [
+            'email' => 'bukan-email',
+        ]);
+    }
+
+    public function test_registration_rejects_duplicate_email(): void
+    {
+        $existingUser = $this->user('masyarakat');
+
+        $this->post(route('register.process'), [
+            'name' => 'Pengguna Baru',
+            'email' => $existingUser->email,
+            'nim' => 'F1E324021',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertSessionHasErrors('email');
+    }
+
+    public function test_registration_rejects_duplicate_nim(): void
+    {
+        $existingUser = $this->user('masyarakat');
+        $existingUser->update(['nim' => 'F1E324020']);
+
+        $this->post(route('register.process'), [
+            'name' => 'Pengguna Baru',
+            'email' => 'pengguna.baru@example.com',
+            'nim' => 'f1e324020',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertSessionHasErrors('nim');
+    }
+
+    public function test_authenticated_users_cannot_access_registration(): void
+    {
+        $admin = $this->user('admin');
+
+        $this->actingAs($admin)
+            ->get(route('register'))
+            ->assertRedirect();
+
+        $this->post(route('register.process'), [
+            'name' => 'Pengguna Baru',
+            'email' => 'terlarang@example.com',
+            'nim' => 'F1E324022',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertRedirect();
+
+        $this->assertDatabaseMissing('users', [
+            'email' => 'terlarang@example.com',
+        ]);
     }
 
     public function test_category_crud_validation_and_in_use_protection(): void
@@ -136,6 +389,24 @@ class FasilitasQuWorkflowsTest extends TestCase
         $this->delete(route('admin.categories.destroy', $unusedCategory));
         $this->assertDatabaseMissing('categories', ['id' => $unusedCategory->id]);
         $this->assertDatabaseHas('facilities', ['id' => $facility->id]);
+    }
+
+    public function test_admin_facility_index_uses_admin_layout_and_database_records(): void
+    {
+        $admin = $this->user('admin');
+        $facility = $this->facility();
+
+        $this->actingAs($admin)
+            ->get(route('admin.facilities.index'))
+            ->assertOk()
+            ->assertSee('dashboard-sidebar', false)
+            ->assertSee('Kelola Fasilitas')
+            ->assertSee($facility->name)
+            ->assertSee($facility->kategori->name)
+            ->assertSee('href="'.route('admin.facilities.create').'"', false)
+            ->assertSee('href="'.route('admin.facilities.edit', $facility).'"', false)
+            ->assertDontSee('reporter-navbar')
+            ->assertDontSee('Fasilitas Kampus');
     }
 
     public function test_facility_crud_rejects_unknown_condition_and_protects_reported_facility(): void
@@ -198,12 +469,14 @@ class FasilitasQuWorkflowsTest extends TestCase
             ->assertOk()
             ->assertSee('Belum ada fasilitas yang tersedia untuk dilaporkan.')
             ->assertSee('hubungi admin atau tunggu fasilitas ditambahkan')
+            ->assertSee('class="form-layout"', false)
+            ->assertSee('class="form-aside"', false)
             ->assertSee('disabled', false);
 
         $facility = $this->facility();
         $this->get(route('reports.create', ['facility_id' => $facility->id]))
             ->assertOk()
-            ->assertSee('value="' . $facility->id . '" selected', false);
+            ->assertSee('value="'.$facility->id.'" selected', false);
     }
 
     public function test_report_creation_validates_description_and_photo_count_format_and_size(): void
@@ -433,7 +706,7 @@ class FasilitasQuWorkflowsTest extends TestCase
         $report = $this->report($owner, $this->facility());
         $path = UploadedFile::fake()->image('private-evidence.jpg')->store('reports', 'private');
         $photo = $report->photos()->create(['file_path' => $path]);
-        $publicUrl = '/storage/' . $path;
+        $publicUrl = '/storage/'.$path;
 
         Storage::disk('private')->assertExists($path);
         Storage::disk('public')->assertMissing($path);
@@ -444,7 +717,7 @@ class FasilitasQuWorkflowsTest extends TestCase
         $detail->assertDontSee(Storage::disk('private')->path($path));
 
         $photoResponse = $this->get(route('reports.photos.show', [$report, $photo]))->assertOk();
-        $responseText = $photoResponse->getContent() . json_encode($photoResponse->headers->all());
+        $responseText = $photoResponse->getContent().json_encode($photoResponse->headers->all());
         $this->assertStringNotContainsString($path, $responseText);
         $this->assertStringNotContainsString(Storage::disk('private')->path($path), $responseText);
     }
@@ -475,7 +748,7 @@ class FasilitasQuWorkflowsTest extends TestCase
         $this->get(route('dashboard.masyarakat'))
             ->assertOk()
             ->assertSee($facility->name)
-            ->assertSee('#' . $report->id)
+            ->assertSee('#'.$report->id)
             ->assertDontSee('LP-2026-0008');
     }
 
@@ -498,6 +771,116 @@ class FasilitasQuWorkflowsTest extends TestCase
             ->assertSee('Laporan warga dalam penanganan.')
             ->assertSee('Laporan warga sudah selesai.')
             ->assertDontSee('Rahasia laporan warga lain.');
+    }
+
+    public function test_reporter_pages_use_the_authenticated_accounts_data(): void
+    {
+        $citizen = $this->user('masyarakat');
+        $citizen->update(['name' => 'Artika Sari Kosasih']);
+        $otherCitizen = $this->user('masyarakat');
+        $otherCitizen->update(['name' => 'Aulia Rahman']);
+        $facility = $this->facility();
+        $ownReport = $this->report($citizen, $facility, [
+            'description' => 'Laporan pribadi Artika.',
+        ]);
+        $otherReport = $this->report($otherCitizen, $facility, [
+            'description' => 'Laporan pribadi Aulia.',
+        ]);
+
+        $this->actingAs($citizen)
+            ->get(route('dashboard.masyarakat'))
+            ->assertOk()
+            ->assertSee('Artika Sari Kosasih')
+            ->assertSee('Laporan pribadi Artika.')
+            ->assertDontSee('Aulia Rahman')
+            ->assertDontSee('Laporan pribadi Aulia.');
+
+        $this->get(route('reports.index'))
+            ->assertOk()
+            ->assertSee('Artika Sari Kosasih')
+            ->assertSee('Laporan pribadi Artika.')
+            ->assertDontSee('Aulia Rahman')
+            ->assertDontSee('Laporan pribadi Aulia.');
+
+        $this->get(route('reports.show', $ownReport))
+            ->assertOk()
+            ->assertSee('class="report-detail-layout"', false)
+            ->assertSee('Laporan pribadi Artika.')
+            ->assertDontSee('Aulia Rahman')
+            ->assertDontSee('Laporan pribadi Aulia.');
+
+        $this->get(route('reports.show', $otherReport))->assertForbidden();
+
+        $this->get(route('facilities.public.index'))
+            ->assertOk()
+            ->assertSee('Artika Sari Kosasih')
+            ->assertSee($facility->name)
+            ->assertDontSee('Aulia Rahman');
+
+        $this->get(route('facilities.public.map', ['facility_id' => $facility->id]))
+            ->assertOk()
+            ->assertSee('Artika Sari Kosasih')
+            ->assertSee($facility->name)
+            ->assertDontSee('Aulia Rahman');
+
+        $this->get(route('facilities.public.show', $facility))
+            ->assertOk()
+            ->assertSee('class="facility-detail-layout"', false)
+            ->assertSee('Laporan pribadi Artika.')
+            ->assertDontSee('Laporan pribadi Aulia.');
+
+        $this->get(route('reports.create', ['facility_id' => $facility->id]))
+            ->assertOk()
+            ->assertSee('Artika Sari Kosasih')
+            ->assertSee('aria-label="Menu akun Artika Sari Kosasih"', false)
+            ->assertSee('class="form-layout"', false)
+            ->assertSee('name="facility_id"', false)
+            ->assertSee('value="'.$facility->id.'" selected', false);
+
+        $this->get('/PEL-02.html')->assertRedirect(route('facilities.public.index'));
+        $this->get('/PEL-03.html')->assertRedirect(route('facilities.public.map'));
+        $this->get('/PEL-04.html?facility='.$facility->id)
+            ->assertRedirect(route('facilities.public.show', $facility));
+        $this->get('/PEL-05.html?facility='.$facility->id)
+            ->assertRedirect(route('reports.create', ['facility_id' => $facility->id]));
+        $this->get('/PEL-07.html')->assertRedirect(route('reports.index'));
+    }
+
+    public function test_reporter_facility_pages_are_not_available_to_other_roles(): void
+    {
+        $admin = $this->user('admin');
+
+        $this->actingAs($admin)
+            ->get(route('facilities.public.index'))
+            ->assertForbidden();
+    }
+
+    public function test_empty_reporter_pages_keep_the_demo_layout_and_show_empty_states(): void
+    {
+        $citizen = $this->user('masyarakat');
+
+        $this->actingAs($citizen)
+            ->get(route('reports.index'))
+            ->assertOk()
+            ->assertSee('class="tabs"', false)
+            ->assertSee('aria-current="page"', false)
+            ->assertSee('class="empty-state"', false)
+            ->assertSee('Belum ada laporan');
+
+        $this->get(route('facilities.public.index'))
+            ->assertOk()
+            ->assertSee('class="filter-bar"', false)
+            ->assertSee('class="card-grid"', false)
+            ->assertSee('Belum ada fasilitas');
+
+        $this->get(route('facilities.public.map'))
+            ->assertOk()
+            ->assertSee('class="map-layout"', false)
+            ->assertSee('class="map-list-panel"', false)
+            ->assertSee('class="campus-map"', false)
+            ->assertSee('class="map-controls"', false)
+            ->assertSee('data-map-action="zoom-in"', false)
+            ->assertSee('Belum ada fasilitas untuk ditampilkan.');
     }
 
     public function test_admin_dashboard_shows_database_report_and_facility_totals_and_status_counts(): void
@@ -525,6 +908,9 @@ class FasilitasQuWorkflowsTest extends TestCase
         $response->assertViewHas('inProgressReports', 1);
         $response->assertViewHas('completedReports', 1);
         $response->assertViewHas('rejectedReports', 1);
+        $response->assertSee('id="top-priorities"', false)
+            ->assertSee('href="'.route('dashboard.admin').'#top-priorities"', false)
+            ->assertDontSee('fasilitasqu/pages/ADM-06.html');
         $response->assertSeeText('Saat ini terdapat 5 laporan dan 2 fasilitas terdaftar.');
         $this->assertSame('Pintu Gedung B', $secondFacility->fresh()->name);
     }

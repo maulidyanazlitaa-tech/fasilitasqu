@@ -7,16 +7,16 @@
           <nav class="public-menu" aria-label="Navigasi utama" data-layer="Navigasi" data-layer-id="PUB-01-layer-3">
             <a class="text-link is-active" href="#">Beranda</a><a class="text-link" href="#">Fasilitas</a><a class="text-link" href="#">Cara Kerja</a><a class="text-link" href="#">Prioritas</a><a class="text-link" href="#">Tentang</a>
             <div class="mobile-menu-actions">
-              <a class="button button--outline button--md" href="PUB-02.html"> Masuk </a>
+              <a class="button button--outline button--md" href="{{ route('login') }}"> Masuk </a>
             </div>
           </nav>
           <div class="public-nav-actions">
-            <a class="button button--outline button--sm" href="PUB-02.html">
+            <a class="button button--outline button--sm" href="{{ route('login') }}">
               Masuk
               <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true">
                 <path d="M7 7h10v10"></path>
                 <path d="M7 17 17 7"></path>
-              </svg> </a><a class="button button--primary button--sm" href="PUB-02.html">
+              </svg> </a><a class="button button--primary button--sm" href="{{ route('login') }}">
               Laporkan Kerusakan
               <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true">
                 <path d="M7 7h10v10"></path>

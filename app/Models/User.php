@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -21,8 +20,13 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'nim',
         'password',
         'role',
+        'account_status',
+        'account_rejection_reason',
+        'account_reviewed_at',
+        'account_reviewed_by',
     ];
 
     protected $hidden = [
@@ -39,8 +43,15 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'account_reviewed_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function canSubmitReports(): bool
+    {
+        return $this->role === 'masyarakat'
+            && $this->account_status === 'approved';
     }
 
     // Laporan yang dibuat pengguna

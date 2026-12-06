@@ -57,7 +57,8 @@ class DashboardController extends Controller
      */
     public function masyarakat(Request $request)
     {
-        $userId = $request->user()->id;
+        $user = $request->user();
+        $userId = $user->id;
 
         $reports = Laporan::with([
             'fasilitas.kategori',
@@ -96,7 +97,8 @@ class DashboardController extends Controller
             'pendingReports',
             'inProgressReports',
             'completedReports',
-            'facilities'
+            'facilities',
+            'user'
         ));
     }
 

@@ -2,13 +2,40 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\RegisterRequest;
 use App\Models\User;
+use App\Services\AuthService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
 class WebAuthController extends Controller
 {
+    public function __construct(private AuthService $authService) {}
+
+    /**
+     * Menampilkan halaman registrasi masyarakat.
+     */
+    public function showRegister()
+    {
+        return view('auth.register');
+    }
+
+    /**
+     * Memproses registrasi masyarakat.
+     */
+    public function register(RegisterRequest $request)
+    {
+        $this->authService->register($request->validated());
+
+        return redirect()
+            ->route('login')
+            ->with(
+                'success',
+                'Registrasi berhasil. Akun Anda menunggu pemeriksaan NIM oleh admin.'
+            );
+    }
+
     /**
      * Menampilkan halaman login.
      */
@@ -36,7 +63,7 @@ class WebAuthController extends Controller
         $user = User::where('email', $validated['email'])->first();
 
         // Periksa email dan password.
-        if (!$user || !Hash::check($validated['password'], $user->password)) {
+        if (! $user || ! Hash::check($validated['password'], $user->password)) {
             return back()
                 ->withErrors([
                     'email' => 'Email atau password salah.',
@@ -52,13 +79,13 @@ class WebAuthController extends Controller
             return back()
                 ->withErrors([
                     'email' => 'Akun ini tidak terdaftar sebagai '
-                        . $this->roleLabel($requestedRole)
-                        . '. Silakan pilih peran yang sesuai dengan akun Anda.',
+                        .$this->roleLabel($requestedRole)
+                        .'. Silakan pilih peran yang sesuai dengan akun Anda.',
                 ])
                 ->onlyInput('email');
         }
 
-        // Login menggunakan akun yang sudah diverifikasi.
+        // Pengguna dapat masuk untuk melihat status akun sebelum disetujui admin.
         Auth::login($user, $request->boolean('remember'));
 
         // Regenerasi session untuk keamanan.
