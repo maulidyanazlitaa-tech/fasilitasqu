@@ -6,6 +6,8 @@ use App\Models\Fasilitas;
 use App\Models\Kategori;
 use App\Models\Laporan;
 use App\Models\User;
+use Database\Seeders\CategorySeeder;
+use Database\Seeders\FacilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
@@ -71,6 +73,16 @@ class FasilitasQuWorkflowsTest extends TestCase
                 'Lampu &amp; Kelistrikan',
             ], false);
         $response->assertDontSee('category-divider-photo');
+    }
+
+    public function test_facility_seeder_uses_the_kategori_model(): void
+    {
+        $this->seed([CategorySeeder::class, FacilitySeeder::class]);
+
+        $this->assertDatabaseHas('facilities', [
+            'name' => 'Toilet Contoh',
+            'building' => 'Gedung Contoh',
+        ]);
     }
 
     public function test_login_checks_role_and_logout_invalidates_session(): void
