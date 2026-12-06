@@ -19,7 +19,7 @@ Route::get('/{prototypePage}.html', function (string $prototypePage) {
 
 Route::get('/', function () {
     return view('auth.landing');
-});
+})->name('landing');
 
 // AUTENTIKASI TAMU
 Route::middleware('guest')->group(function () {
