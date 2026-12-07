@@ -10,7 +10,6 @@ use App\Http\Middleware\EnsureAccountCanSubmitReports;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-feature/account-verification
 // Prototype HTML lama menggunakan tautan seperti PUB-02.html.
 // Alihkan ke lokasi statis sebenarnya agar tautan lama tidak menjadi 404.
 Route::get('/{prototypePage}.html', function (Request $request, string $prototypePage) {
