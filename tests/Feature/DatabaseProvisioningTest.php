@@ -20,14 +20,18 @@ class DatabaseProvisioningTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_database_seeder_creates_categories_only(): void
+    public function test_database_seeder_creates_categories_and_facilities_idempotently(): void
     {
         $this->seed(DatabaseSeeder::class);
         $this->seed(DatabaseSeeder::class);
 
         $this->assertDatabaseCount('categories', 7);
         $this->assertDatabaseCount('users', 0);
-        $this->assertDatabaseCount('facilities', 0);
+        $this->assertDatabaseCount('facilities', 14);
+
+        foreach (Kategori::query()->get() as $category) {
+            $this->assertSame(2, $category->facilities()->count());
+        }
     }
 
     public function test_bootstrap_admin_uses_hidden_confirmed_password_and_refuses_duplicates(): void
@@ -202,9 +206,13 @@ class DatabaseProvisioningTest extends TestCase
         $this->seed(FacilitySeeder::class);
         $this->seed(FacilitySeeder::class);
 
-        $this->assertDatabaseCount('facilities', 1);
+        $this->assertDatabaseCount('facilities', 14);
         $this->assertDatabaseCount('categories', 7);
         $this->assertSame('Existing facility data', $existing->fresh()->description);
         $this->assertSame('rusak', $existing->fresh()->condition_status);
+
+        foreach (Kategori::query()->get() as $category) {
+            $this->assertSame(2, $category->facilities()->count());
+        }
     }
 }
