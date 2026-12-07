@@ -243,7 +243,7 @@
                         </section>
 
                         {{-- TOP PRIORITAS --}}
-                        <section class="panel top-priority-panel" data-layer="Panel/Konten" data-layer-id="ADM-01-layer-19">
+                        <section class="panel top-priority-panel" id="top-priorities" data-layer="Panel/Konten" data-layer-id="ADM-01-layer-19">
 
                             <div class="panel-heading" data-layer="Panel/Judul" data-layer-id="ADM-01-layer-20">
                                 <div>
@@ -270,7 +270,7 @@
                                 @forelse ($topPriorities as $index => $report)
                                     @php
                                         $priorityLevel = strtolower(
-                                            str_replace(' ', '-', $report->priority->level)
+                                            str_replace(' ', '-', $report->priority->priority_level)
                                         );
 
                                         $reportNumber = 'LP-' . str_pad(
@@ -298,13 +298,11 @@
 
                                             <span class="badge priority priority--{{ $priorityLevel }}">
                                                 <span class="badge-dot"></span>
-                                                {{ ucfirst($report->priority->level) }}
+                                                {{ ucfirst($report->priority->priority_level) }}
                                             </span>
                                         </div>
 
-                                        <span class="top-priority-score">
-                                            {{ number_format((float) $report->priority->score, 2, ',', '.') }}
-                                        </span>
+                                        <span class="muted">{{ $report->priority->priority_reason }}</span>
 
                                     </div>
 
@@ -318,7 +316,7 @@
 
                             </div>
 
-                            <a class="text-link panel-footer-link" href="{{ asset('fasilitasqu/pages/ADM-06.html') }}">
+                            <a class="text-link panel-footer-link" href="{{ route('dashboard.admin') }}#top-priorities">
                                 Lihat Daftar Prioritas
                                 <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true">
                                     <path d="M5 12h14"></path>
@@ -344,7 +342,7 @@
                             </strong>
 
                             <p>
-                                Verifikasi laporan dengan teliti. Skor dihitung dari kerusakan, dampak,
+                                Verifikasi laporan dengan teliti. Prioritas ditentukan admin berdasarkan peninjauan laporan,
                                 frekuensi, dan umur laporan.
                             </p>
                             <p>
@@ -352,7 +350,7 @@
                             </p>
                         </div>
 
-                        <a class="text-link" href="{{ asset('fasilitasqu/pages/ADM-06.html') }}">
+                        <a class="text-link" href="{{ route('dashboard.admin') }}#top-priorities">
                             <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true">
                                 <path d="M7 7h10v10"></path>
                                 <path d="M7 17 17 7"></path>

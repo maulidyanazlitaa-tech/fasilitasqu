@@ -1,11 +1,11 @@
 @extends('layouts.fasilitasqu')
 
-@section('title', 'PTG-03a Perbarui Progres — Belum Selesai — FasilitasQu')
+@section('title', 'PTG-03a Perbarui Progres â€” Belum Selesai â€” FasilitasQu')
 @section('page-code', 'PTG-03a')
 
 @section('content')
 
-    <!-- PTG-03a Perbarui Progres — Belum Selesai — setiap data-layer adalah layer HTML yang dapat diperiksa. -->
+    <!-- PTG-03a Perbarui Progres â€” Belum Selesai â€” setiap data-layer adalah layer HTML yang dapat diperiksa. -->
     <div class="dashboard-app">
       
 @include('layouts.partials.sidebar-petugas')
@@ -16,7 +16,7 @@
 
         <main class="dashboard-main" data-layer="Konten/Halaman Dashboard" data-layer-id="PTG-03a-layer-6">
           <div class="page-enter">
-            <div data-screen="PTG-03a Perbarui Progres — Desktop">
+            <div data-screen="PTG-03a Perbarui Progres â€” Desktop">
               <div class="breadcrumb" data-layer="Navigasi/Breadcrumb" data-layer-id="PTG-03a-layer-7">
                 <span><a class="text-link" href="PTG-01.html">Daftar Tugas</a></span><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right" aria-hidden="true">
                     <path d="m9 18 6-6-6-6"></path></svg><a class="text-link" href="PTG-02.html?report=LP-2026-0003">LP-2026-0003</a></span><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right" aria-hidden="true">
@@ -24,7 +24,7 @@
               </div>
               <div class="page-heading" data-layer="Header/Judul Halaman" data-layer-id="PTG-03a-layer-8">
                 <div>
-                  <h1 class="title title--1" data-layer="Teks/Judul Utama — Perbarui Progres" data-layer-id="PTG-03a-layer-9">
+                  <h1 class="title title--1" data-layer="Teks/Judul Utama â€” Perbarui Progres" data-layer-id="PTG-03a-layer-9">
                     Perbarui Progres
                   </h1>
                   <p class="muted">
@@ -36,16 +36,16 @@
                 <section class="panel" data-layer="Panel/Konten" data-layer-id="PTG-03a-layer-10">
                   <div class="panel-heading" data-layer="Panel/Judul" data-layer-id="PTG-03a-layer-11">
                     <div>
-                      <h4 class="title title--4" data-layer="Teks/Judul Kartu — Wi-Fi Lab Komputer" data-layer-id="PTG-03a-layer-12">
+                      <h4 class="title title--4" data-layer="Teks/Judul Kartu â€” Wi-Fi Lab Komputer" data-layer-id="PTG-03a-layer-12">
                         Wi-Fi Lab Komputer
                       </h4>
-                      <span class="muted">LP-2026-0003 · Laboratorium Komputer</span>
+                      <span class="muted">LP-2026-0003 Â· Laboratorium Komputer</span>
                     </div>
                     <span class="badge badge--progress"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-wrench" aria-hidden="true">
                         <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"></path></svg>Dalam Penanganan</span>
                   </div>
                   <form class="panel-body stack-form" data-layer="Form" data-layer-id="PTG-03a-layer-13">
-                    <div class="field" data-layer="Form/Isian — Catatan progres" data-layer-id="PTG-03a-layer-14">
+                    <div class="field" data-layer="Form/Isian â€” Catatan progres" data-layer-id="PTG-03a-layer-14">
                       <label for="_r_39_">Catatan progres</label><textarea rows="5" placeholder="Tuliskan tindakan perbaikan yang telah dilakukan dan kondisi terkini..." id="_r_39_" class="" aria-invalid="false" data-field="1"></textarea>
                     </div>
                     <div class="progress-toggle-row">
@@ -75,13 +75,11 @@
                     <img alt="Wi-Fi Lab Komputer" src="../assets/images/classroom.jpg">
                     <div class="panel-body">
                       <div class="eyebrow">RINGKASAN TUGAS</div>
-                      <h4 class="title title--4" data-layer="Teks/Judul Kartu — Wi-Fi Lab Komputer" data-layer-id="PTG-03a-layer-18">
+                      <h4 class="title title--4" data-layer="Teks/Judul Kartu â€” Wi-Fi Lab Komputer" data-layer-id="PTG-03a-layer-18">
                         Wi-Fi Lab Komputer
                       </h4>
                       <p class="muted">Sinyal tidak stabil</p>
-                      <div class="task-score">
-                        <strong>3,89</strong><span class="badge priority priority--sedang"><span class="badge-dot"></span>Sedang</span>
-                      </div>
+
                       <span class="location-inline"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-map-pin" aria-hidden="true">
                           <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path>
                           <circle cx="12" cy="10" r="3"></circle></svg>Laboratorium Komputer</span>

@@ -7,11 +7,11 @@
 
     <!-- ADM-03a Detail Verifikasi — Default — setiap data-layer adalah layer HTML yang dapat diperiksa. -->
     <div class="dashboard-app">
-      
+
 @include('layouts.partials.sidebar-admin')
 
       <div class="dashboard-body">
-        
+
 @include('layouts.partials.topbar-admin')
 
         <main class="dashboard-main" data-layer="Konten/Halaman Dashboard" data-layer-id="ADM-03a-layer-6">
@@ -250,10 +250,9 @@
                       <path d="M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02"></path>
                     </svg>
                     <div>
-                      <strong>Perhitungan otomatis</strong>
-                      <p>Skor = 0,346K + 0,325D + 0,200F + 0,129U</p>
-                      <small>F: laporan terverifikasi dalam 30 hari.<br>U: umur laporan yang belum
-                        selesai.</small>
+                      <strong>Penetapan manual</strong>
+                      <p>Prioritas dipilih secara manual oleh admin.</p>
+
                     </div>
                   </div>
                 </aside>
@@ -261,12 +260,12 @@
             </div>
           </div>
         </main>
-        
+
 @include('layouts.partials.footer-admin')
 
       </div>
     </div>
-  
+
 
 
 @endsection

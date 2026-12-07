@@ -28,12 +28,23 @@ class ReportController extends Controller
      */
     public function index(Request $request)
     {
-        $reports = $this->reportService->getAllReports(
-            Auth::user(),
-            $request->only(['status', 'facility_id'])
-        );
+        $user = $request->user();
+        $reports = $this->reportService->getAllReports($user, $request->only([
+            'status',
+            'facility_id',
+            'search',
+        ]));
+        $reportCounts = Laporan::where('user_id', $user->id)
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+        $totalReports = $reportCounts->sum();
 
-        return view('reports.index', compact('reports'));
+        return view('reports.reporter-index', compact(
+            'reports',
+            'reportCounts',
+            'totalReports'
+        ));
     }
 
     /**
@@ -49,6 +60,10 @@ class ReportController extends Controller
 
         if ($request->filled('status')) {
             $query->where('status', $request->status);
+        }
+
+        if ($request->filled('report_id') && ctype_digit((string) $request->report_id)) {
+            $query->whereKey((int) $request->report_id);
         }
 
         $reports = $query->latest()->paginate(10)->withQueryString();
@@ -80,7 +95,7 @@ class ReportController extends Controller
 
         $selectedFacilityId = $request->query('facility_id');
 
-        return view('reports.create', compact(
+        return view('reports.reporter-create', compact(
             'facilities',
             'selectedFacilityId'
         ));
@@ -115,7 +130,7 @@ class ReportController extends Controller
 
         $report = $this->reportService->getReportById($report->id);
 
-        return view('reports.show', compact('report'));
+        return view('reports.reporter-show', compact('report'));
     }
 
     /**
@@ -201,6 +216,13 @@ class ReportController extends Controller
                 'between:1,5',
             ],
 
+            'priority_level' => [
+                'nullable', 'required_if:decision,terverifikasi', 'in:tinggi,sedang,rendah',
+            ],
+            'priority_reason' => [
+                'nullable', 'required_if:decision,terverifikasi', 'string', 'min:5', 'max:1000',
+            ],
+
             'rejection_reason' => [
                 'nullable',
                 'required_if:decision,ditolak',
@@ -252,6 +274,13 @@ class ReportController extends Controller
 
                 $lockedReport->rejection_reason = null;
 
+                app(PriorityService::class)->assign(
+                    $lockedReport,
+                    $validated['priority_level'],
+                    $validated['priority_reason'],
+                    (int) Auth::id()
+                );
+
                 $note = 'Laporan telah diverifikasi oleh admin.';
 
             } else {
@@ -288,6 +317,29 @@ class ReportController extends Controller
         return redirect()
             ->route('reports.show', $report->id)
             ->with('success', $message);
+    }
+
+    public function updatePriority(Request $request, Laporan $report, PriorityService $priorityService)
+    {
+        $validated = $request->validate([
+            'priority_level' => ['required', 'in:tinggi,sedang,rendah'],
+            'reason' => ['required', 'string', 'min:5', 'max:1000'],
+        ]);
+
+        DB::transaction(function () use ($report, $priorityService, $validated) {
+            $lockedReport = Laporan::whereKey($report->id)->lockForUpdate()->firstOrFail();
+            if (!in_array($lockedReport->status, ['terverifikasi', 'dalam_penanganan', 'selesai'], true)) {
+                throw ValidationException::withMessages(['priority_level' => 'Prioritas hanya dapat diubah setelah laporan diterima.']);
+            }
+            $priority = $lockedReport->priority()->lockForUpdate()->first();
+            if ($priority) {
+                $priorityService->change($priority, $validated['priority_level'], $validated['reason'], (int) Auth::id());
+            } else {
+                $priorityService->assign($lockedReport, $validated['priority_level'], $validated['reason'], (int) Auth::id());
+            }
+        });
+
+        return back()->with('success', 'Prioritas laporan berhasil diperbarui.');
     }
 
     public function assign(Request $request, Laporan $report)

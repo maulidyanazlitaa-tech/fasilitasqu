@@ -313,7 +313,7 @@
                       <span></span><span></span><span></span>
                     </div>
                   </div>
-                  <span>ADM-04</span><strong>Hasil &amp; Skor</strong></button><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right flow-arrow" aria-hidden="true">
+                  <span>ADM-04</span><strong>Hasil Verifikasi</strong></button><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right flow-arrow" aria-hidden="true">
                   <path d="M5 12h14"></path>
                   <path d="m12 5 7 7-7 7"></path>
                 </svg>

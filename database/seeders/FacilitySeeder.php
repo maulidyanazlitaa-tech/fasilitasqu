@@ -2,24 +2,27 @@
 
 namespace Database\Seeders;
 
-use App\Models\Kategory;
 use App\Models\Fasilitas;
+use App\Models\Kategori;
 use Illuminate\Database\Seeder;
+use RuntimeException;
 
 class FacilitySeeder extends Seeder
 {
     public function run(): void
     {
-        $category = Kategory::where(
+        $category = Kategori::where(
             'name',
             'Toilet dan Saluran Air'
         )->first();
 
         if (!$category) {
-            return;
+            throw new RuntimeException(
+                'Run CategorySeeder before FacilitySeeder.'
+            );
         }
 
-        Fasilitas::updateOrCreate(
+        Fasilitas::firstOrCreate(
             [
                 'name' => 'Toilet Contoh',
                 'building' => 'Gedung Contoh',

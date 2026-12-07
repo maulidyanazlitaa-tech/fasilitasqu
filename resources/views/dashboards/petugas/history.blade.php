@@ -1,11 +1,11 @@
 @extends('layouts.fasilitasqu')
 
-@section('title', 'PTG-01b Riwayat Selesai — FasilitasQu')
+@section('title', 'PTG-01b Riwayat Selesai â€” FasilitasQu')
 @section('page-code', 'PTG-01b')
 
 @section('content')
 
-    <!-- PTG-01b Riwayat Selesai — setiap data-layer adalah layer HTML yang dapat diperiksa. -->
+    <!-- PTG-01b Riwayat Selesai â€” setiap data-layer adalah layer HTML yang dapat diperiksa. -->
     <div class="dashboard-app">
 @include('layouts.partials.sidebar-petugas')
 
@@ -14,11 +14,11 @@
 
         <main class="dashboard-main" data-layer="Konten/Halaman Dashboard" data-layer-id="PTG-01b-layer-6">
           <div class="page-enter">
-            <div data-screen="PTG-01b Riwayat Selesai — Desktop">
+            <div data-screen="PTG-01b Riwayat Selesai â€” Desktop">
               <div class="page-heading" data-layer="Header/Judul Halaman" data-layer-id="PTG-01b-layer-7">
                 <div>
                   <div class="eyebrow">RUANG KERJA PETUGAS</div>
-                  <h1 class="title title--1" data-layer="Teks/Judul Utama — Riwayat Selesai" data-layer-id="PTG-01b-layer-8">
+                  <h1 class="title title--1" data-layer="Teks/Judul Utama â€” Riwayat Selesai" data-layer-id="PTG-01b-layer-8">
                     Riwayat Selesai
                   </h1>
                   <p class="muted">Daftar perbaikan fasilitas yang telah diselesaikan.</p>
@@ -70,7 +70,7 @@
               <section class="panel app-section" data-layer="Panel/Konten" data-layer-id="PTG-01b-layer-13">
                 <div class="panel-heading" data-layer="Panel/Judul" data-layer-id="PTG-01b-layer-14">
                   <div>
-                    <h4 class="title title--4" data-layer="Teks/Judul Kartu — Tugas yang Telah Selesai" data-layer-id="PTG-01b-layer-15">
+                    <h4 class="title title--4" data-layer="Teks/Judul Kartu â€” Tugas yang Telah Selesai" data-layer-id="PTG-01b-layer-15">
                       Tugas yang Telah Selesai
                     </h4>
                     <p class="muted">Riwayat penanganan tercatat dan dapat ditelusuri.</p>
@@ -90,8 +90,8 @@
                   <table class="data-table task-table">
                     <thead>
                       <tr>
-                        <th>Peringkat</th>
-                        <th>Prioritas</th>
+
+
                         <th>Fasilitas</th>
                         <th>Lokasi</th>
                         <th>Status</th>
@@ -100,14 +100,9 @@
                     </thead>
                     <tbody>
                       <tr>
-                        <td><span class="rank-badge">#1</span></td>
+
                         <td>
-                          <div class="task-score">
-                            <strong>3,10</strong><span class="badge priority priority--sedang"><span class="badge-dot"></span>Sedang</span>
-                          </div>
-                        </td>
-                        <td>
-                          <strong>AC Ruang A.101</strong><span class="table-sub">LP-2026-0004 · AC tidak dingin</span>
+                          <strong>AC Ruang A.101</strong><span class="table-sub">LP-2026-0004 Â· AC tidak dingin</span>
                         </td>
                         <td>
                           <span class="location-inline"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-map-pin" aria-hidden="true">

@@ -18,6 +18,8 @@ class ReportRepository
             'fasilitas',
             'photos',
             'priority',
+            'priority.changeLogs.changedBy',
+            'priority.assignedBy',
         ]);
 
         if ($user->role === 'masyarakat') {
@@ -32,6 +34,17 @@ class ReportRepository
 
         if (!empty($filters['facility_id'])) {
             $query->where('facility_id', $filters['facility_id']);
+        }
+
+        if (!empty($filters['search'])) {
+            $search = $filters['search'];
+            $query->where(function ($query) use ($search) {
+                $query->where('id', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%")
+                    ->orWhereHas('fasilitas', function ($query) use ($search) {
+                        $query->where('name', 'like', "%{$search}%");
+                    });
+            });
         }
 
         return $query->latest()->paginate(10)->withQueryString();
@@ -69,6 +82,7 @@ class ReportRepository
             'verifiedBy:id,name,email',
             'photos',
             'priority',
+            'priority.changeLogs.changedBy',
             'statusLogs.changedBy:id,name,role',
         ])->findOrFail($id);
     }
