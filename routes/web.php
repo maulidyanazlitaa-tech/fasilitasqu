@@ -5,15 +5,44 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FacilityController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\PriorityController;
 use App\Http\Controllers\WebAuthController;
 use App\Http\Middleware\EnsureAccountCanSubmitReports;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-feature/account-verification
-// Prototype HTML lama menggunakan tautan seperti PUB-02.html.
-// Alihkan ke lokasi statis sebenarnya agar tautan lama tidak menjadi 404.
+Route::redirect('/COV-00.html', '/');
+Route::redirect('/fasilitasqu/pages/COV-00.html', '/');
+
+// Resolve legacy prototype links to the current Laravel pages where available.
+// Older relevant static prototypes remain available only when they contain no retired scoring UI.
 Route::get('/{prototypePage}.html', function (Request $request, string $prototypePage) {
+    if ($prototypePage === 'PUB-01') {
+        return redirect()->route('landing');
+    }
+
+    if (in_array($prototypePage, ['ADM-01', 'ADM-02', 'ADM-03a', 'ADM-03b', 'ADM-03c', 'ADM-04'], true)) {
+        if (!$request->user()) {
+            return redirect()->route('login');
+        }
+
+        return redirect()->route($request->user()->role === 'admin'
+            ? ($prototypePage === 'ADM-01' ? 'dashboard.admin' : 'admin.reports.index')
+            : 'dashboard');
+    }
+
+    if ($prototypePage === 'KRD-01') {
+        return redirect()->route($request->user()?->role === 'koordinator'
+            ? 'dashboard.koordinator'
+            : ($request->user() ? 'dashboard' : 'login'));
+    }
+
+    if (in_array($prototypePage, ['PTG-01', 'PTG-01b', 'PTG-02', 'PTG-03a', 'PTG-03b', 'PTG-04'], true)) {
+        return redirect()->route($request->user()?->role === 'petugas'
+            ? 'dashboard.petugas'
+            : ($request->user() ? 'dashboard' : 'login'));
+    }
+
     if (in_array($prototypePage, ['PUB-02', 'PUB-02b'], true)) {
         return redirect()->route('login');
     }
@@ -57,6 +86,20 @@ Route::get('/{prototypePage}.html', function (Request $request, string $prototyp
                 ? redirect()->route('reports.show', $reportId)
                 : redirect()->route('reports.index');
         }
+    }
+
+    if (in_array($prototypePage, ['ADM-06', 'KRD-02'], true) && !$request->user()) {
+        return redirect()->route('login');
+    }
+
+    if ($request->user() && in_array($prototypePage, ['ADM-06', 'KRD-02'], true)) {
+        $priorityRoute = match ($request->user()->role) {
+            'admin' => 'admin.priorities.index',
+            'koordinator' => 'koordinator.priorities.index',
+            default => 'dashboard',
+        };
+
+        return redirect()->route($priorityRoute);
     }
 
     $prototypePath = public_path("fasilitasqu/pages/{$prototypePage}.html");
@@ -133,6 +176,9 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:koordinator')->group(function () {
         Route::get('/koordinator/dashboard', [DashboardController::class, 'koordinator'])
             ->name('dashboard.koordinator');
+
+        Route::get('/koordinator/priorities', [PriorityController::class, 'index'])
+            ->name('koordinator.priorities.index');
     });
 
     // KELOLA KATEGORI, FASILITAS, DAN LAPORAN - ADMIN
@@ -165,6 +211,12 @@ Route::middleware('auth')->group(function () {
             // VERIFIKASI DAN PENOLAKAN LAPORAN
             Route::post('/reports/{report}/verify', [ReportController::class, 'verify'])
                 ->name('reports.verify');
+
+            Route::get('/priorities', [PriorityController::class, 'index'])
+                ->name('priorities.index');
+
+            Route::patch('/reports/{report}/priority', [ReportController::class, 'updatePriority'])
+                ->name('reports.priority.update');
 
             // PENUGASAN LAPORAN KEPADA PETUGAS
             Route::post('/reports/{report}/assign', [ReportController::class, 'assign'])

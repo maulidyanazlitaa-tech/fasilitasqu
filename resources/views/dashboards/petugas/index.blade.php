@@ -1,7 +1,7 @@
 
 @extends('layouts.fasilitasqu')
 
-@section('title', 'PTG-01 Dashboard Petugas — FasilitasQu')
+@section('title', 'PTG-01 Dashboard Petugas â€” FasilitasQu')
 @section('page-code', 'PTG-01')
 
 @section('content')
@@ -16,14 +16,14 @@
 
             <main class="dashboard-main" data-layer="Konten/Halaman Dashboard" data-layer-id="PTG-01-layer-6">
                 <div class="page-enter">
-                    <div data-screen="PTG-01 Dashboard Petugas — Desktop">
+                    <div data-screen="PTG-01 Dashboard Petugas â€” Desktop">
 
                         {{-- HEADER DASHBOARD --}}
                         <div class="page-heading" data-layer="Header/Judul Halaman" data-layer-id="PTG-01-layer-7">
                             <div>
                                 <div class="eyebrow">RUANG KERJA PETUGAS</div>
 
-                                <h1 class="title title--1" data-layer="Teks/Judul Utama — Dashboard Petugas" data-layer-id="PTG-01-layer-8">
+                                <h1 class="title title--1" data-layer="Teks/Judul Utama â€” Dashboard Petugas" data-layer-id="PTG-01-layer-8">
                                     Halo, {{ auth()->user()->name }}.
                                 </h1>
 
@@ -96,12 +96,12 @@
 
                             <div class="panel-heading" data-layer="Panel/Judul" data-layer-id="PTG-01-layer-14">
                                 <div>
-                                    <h4 class="title title--4" data-layer="Teks/Judul Kartu — Daftar Tugas Terurut Skor Prioritas" data-layer-id="PTG-01-layer-15">
-                                        Daftar Tugas Terurut Skor Prioritas
+                                    <h4 class="title title--4" data-layer="Teks/Judul Kartu â€” Daftar Tugas Berdasarkan Prioritas" data-layer-id="PTG-01-layer-15">
+                                        Daftar Tugas Berdasarkan Prioritas
                                     </h4>
 
                                     <p class="muted">
-                                        Skor tertinggi ditampilkan paling atas.
+                                        Prioritas Tinggi ditampilkan lebih dahulu.
                                     </p>
                                 </div>
 
@@ -152,7 +152,6 @@
                                 <table class="data-table task-table">
                                     <thead>
                                         <tr>
-                                            <th>Peringkat</th>
                                             <th>Prioritas</th>
                                             <th>Fasilitas</th>
                                             <th>Lokasi</th>
@@ -166,7 +165,7 @@
 
                                             @php
                                                 $priority = $report->priority;
-                                                $level = strtolower($priority->level ?? '');
+                                                $level = strtolower($priority->priority_level ?? '');
 
                                                 $levelClass = in_array($level, ['tinggi', 'sedang', 'rendah'], true)
                                                     ? $level
@@ -174,19 +173,9 @@
                                             @endphp
 
                                             <tr>
-                                                <td>
-                                                    <span class="rank-badge {{ $index === 0 ? 'rank-badge--first' : '' }}">
-                                                        #{{ $index + 1 }}
-                                                    </span>
-                                                </td>
 
                                                 <td>
                                                     <div class="task-score">
-                                                        <strong>
-                                                            {{ $priority && $priority->score !== null
-                                                                ? number_format((float) $priority->score, 2, ',', '.')
-                                                                : '-' }}
-                                                        </strong>
 
                                                         @if ($levelClass)
                                                             <span class="badge priority priority--{{ $levelClass }}">
@@ -194,7 +183,7 @@
                                                                 {{ ucfirst($levelClass) }}
                                                             </span>
                                                         @else
-                                                            <span class="badge">Belum dihitung</span>
+                                                            <span class="badge">Belum ditentukan</span>
                                                         @endif
                                                     </div>
                                                 </td>
@@ -206,7 +195,7 @@
 
                                                     <span class="table-sub">
                                                         LP-{{ str_pad((string) $report->id, 4, '0', STR_PAD_LEFT) }}
-                                                        · {{ $report->description }}
+                                                        Â· {{ $report->description }}
                                                     </span>
                                                 </td>
 
@@ -269,7 +258,7 @@
                                 </strong>
 
                                 <p>
-                                    Skor prioritas membantu Anda menentukan urutan perbaikan dengan lebih terukur.
+                                    Prioritas manual membantu menentukan urutan penanganan laporan.
                                 </p>
                             </div>
                         </div>

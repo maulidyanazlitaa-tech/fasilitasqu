@@ -38,6 +38,7 @@ class DashboardController extends Controller
 
         $priorities = DB::table('priorities')
             ->whereIn('report_id', $reports->pluck('id'))
+            ->whereNotNull('priority_level')
             ->get()
             ->keyBy('report_id');
 
@@ -167,7 +168,9 @@ class DashboardController extends Controller
                 'user',
                 'fasilitas.kategori',
             ])
-            ->orderByDesc('priorities.score')
+            ->whereNotNull('priorities.priority_level')
+            ->where('reports.status', '!=', 'ditolak')
+            ->orderByRaw("CASE priorities.priority_level WHEN 'tinggi' THEN 1 WHEN 'sedang' THEN 2 WHEN 'rendah' THEN 3 ELSE 4 END")
             ->limit(5)
             ->get();
 
@@ -189,8 +192,7 @@ class DashboardController extends Controller
     {
         $userId = $request->user()->id;
 
-        // Daftar tugas aktif milik petugas yang sedang login.
-        // Urutan berdasarkan skor prioritas tertinggi.
+        // Daftar tugas aktif petugas, diurutkan berdasarkan level manual.
         $reports = Laporan::query()
             ->leftJoin(
                 'priorities',
@@ -208,8 +210,7 @@ class DashboardController extends Controller
                 'dalam_penanganan',
             ])
             ->select('reports.*')
-            ->orderByRaw('priorities.score IS NULL ASC')
-            ->orderByDesc('priorities.score')
+            ->orderByRaw("CASE priorities.priority_level WHEN 'tinggi' THEN 1 WHEN 'sedang' THEN 2 WHEN 'rendah' THEN 3 ELSE 4 END")
             ->orderByDesc('reports.created_at')
             ->limit(10)
             ->get();
@@ -301,10 +302,13 @@ class DashboardController extends Controller
             ->pluck('total', 'condition_status');
 
         $priorityCounts = DB::table('priorities')
-            ->select('level')
+            ->join('reports', 'reports.id', '=', 'priorities.report_id')
+            ->whereNotNull('priorities.priority_level')
+            ->where('reports.status', '!=', 'ditolak')
+            ->select('priorities.priority_level')
             ->selectRaw('COUNT(*) as total')
-            ->groupBy('level')
-            ->pluck('total', 'level');
+            ->groupBy('priorities.priority_level')
+            ->pluck('total', 'priority_level');
 
         // Jumlah laporan berdasarkan kategori fasilitas.
         $categoryReportCounts = DB::table('reports')
@@ -327,7 +331,9 @@ class DashboardController extends Controller
                 'user',
                 'fasilitas.kategori',
             ])
-            ->orderByDesc('priorities.score')
+            ->whereNotNull('priorities.priority_level')
+            ->where('reports.status', '!=', 'ditolak')
+            ->orderByRaw("CASE priorities.priority_level WHEN 'tinggi' THEN 1 WHEN 'sedang' THEN 2 WHEN 'rendah' THEN 3 ELSE 4 END")
             ->limit(5)
             ->get();
 

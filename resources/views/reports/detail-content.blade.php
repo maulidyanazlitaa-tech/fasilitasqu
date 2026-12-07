@@ -99,6 +99,7 @@
                                             @if ($currentUser->role !== 'masyarakat')<div><span>Email pelapor</span><strong>{{ $report->user->email ?? '—' }}</strong></div>@endif
                                             <div><span>Petugas</span><strong>{{ $report->assignedTo->name ?? 'Belum ditugaskan' }}</strong></div>
                                             <div><span>Diverifikasi oleh</span><strong>{{ $report->verifiedBy->name ?? 'Belum diverifikasi' }}</strong></div>
+                                            @if ($report->priority?->priority_level)<div><span>Prioritas</span><strong>{{ ucfirst($report->priority->priority_level) }}</strong></div>@endif
                                         </div>
                                         <div class="description-block"><strong>Deskripsi kerusakan</strong><p style="white-space: pre-line">{{ $report->description }}</p></div>
                                         @if ($currentStatus === 'ditolak' && $report->rejection_reason)
@@ -144,6 +145,8 @@
                                             <form method="POST" action="{{ route('admin.reports.verify', $report) }}" class="stack-form">
                                                 @csrf<input type="hidden" name="decision" value="terverifikasi">
                                                 <div class="field"><label for="damage_level">Tingkat Kerusakan</label><div class="select-wrap"><select name="damage_level" id="damage_level" required><option value="">Pilih tingkat kerusakan</option>@for ($level = 1; $level <= 5; $level++)<option value="{{ $level }}" @selected(old('damage_level') == $level)>{{ $level }} — Tingkat {{ $level }}</option>@endfor</select><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></div>@error('damage_level')<span class="field-hint--error">{{ $message }}</span>@enderror</div>
+                                                <div class="field"><label for="priority_level">Prioritas</label><select name="priority_level" id="priority_level" required><option value="">Pilih prioritas</option><option value="tinggi" @selected(old('priority_level') === 'tinggi')>Tinggi — perlu segera ditangani</option><option value="sedang" @selected(old('priority_level') === 'sedang')>Sedang — perlu dijadwalkan</option><option value="rendah" @selected(old('priority_level') === 'rendah')>Rendah — dapat ditangani kemudian</option></select>@error('priority_level')<span class="field-hint--error">{{ $message }}</span>@enderror</div>
+                                                <div class="field"><label for="priority_reason">Alasan Penetapan Prioritas</label><textarea id="priority_reason" name="priority_reason" rows="3" minlength="5" maxlength="1000" required>{{ old('priority_reason') }}</textarea>@error('priority_reason')<span class="field-hint--error">{{ $message }}</span>@enderror</div>
                                                 <button class="button button--primary button--md" type="submit">Verifikasi Laporan</button>
                                             </form>
                                             <div class="description-block"><form method="POST" action="{{ route('admin.reports.verify', $report) }}" class="stack-form">
@@ -155,6 +158,14 @@
                                     </section>
                                 @elseif ($currentUser->role === 'admin')
                                     <section class="panel"><div class="panel-heading"><h2 class="title title--4">Informasi Tindakan</h2></div><div class="panel-body"><p class="muted">Laporan sudah diproses. Pengelolaan penugasan tersedia pada halaman Kelola Laporan.</p><a href="{{ route('admin.reports.index') }}" class="button button--primary button--md">Buka Kelola Laporan</a></div></section>
+                                @endif
+
+                                @if ($currentUser->role === 'admin' && in_array($currentStatus, ['terverifikasi', 'dalam_penanganan', 'selesai'], true))
+                                    <section class="panel"><div class="panel-heading"><h2 class="title title--4">{{ $report->priority?->priority_level ? 'Ubah Prioritas' : 'Tetapkan Prioritas' }}</h2></div><div class="panel-body"><p>Prioritas saat ini: <strong>{{ $report->priority?->priority_level ? ucfirst($report->priority->priority_level) : 'Belum ditentukan' }}</strong></p><form method="POST" action="{{ route('admin.reports.priority.update', $report) }}" class="stack-form">@csrf @method('PATCH')<div class="field"><label for="priority_level_change">Prioritas baru</label><select id="priority_level_change" name="priority_level" required><option value="tinggi">Tinggi</option><option value="sedang">Sedang</option><option value="rendah">Rendah</option></select></div><div class="field"><label for="priority_change_reason">Alasan perubahan</label><textarea id="priority_change_reason" name="reason" minlength="5" maxlength="1000" required></textarea>@error('reason')<span class="field-hint--error">{{ $message }}</span>@enderror</div><button class="button button--primary button--md" type="submit">Simpan Perubahan</button></form></div></section>
+                                @endif
+
+                                @if ($report->priority?->changeLogs?->isNotEmpty())
+                                    <section class="panel"><div class="panel-heading"><h2 class="title title--4">Riwayat Prioritas</h2></div><div class="panel-body"><div class="timeline">@foreach ($report->priority->changeLogs as $change)<div class="timeline-item"><div class="timeline-content"><div class="timeline-date">{{ $change->changed_at?->format('d M Y, H:i') }}</div><strong>{{ $change->old_level ? ucfirst($change->old_level).' → ' : '' }}{{ ucfirst($change->new_level) }}</strong><p>{{ $change->reason }}</p><span class="muted">{{ $change->changedBy->name ?? 'Admin' }}</span></div></div>@endforeach</div></div></section>
                                 @endif
 
                                 @if ($currentUser->role === 'petugas' && (int) $report->assigned_to === (int) $currentUser->id && in_array($currentStatus, ['terverifikasi', 'dalam_penanganan'], true))

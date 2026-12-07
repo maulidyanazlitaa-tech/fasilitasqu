@@ -18,7 +18,7 @@
               <path d="M12 11h4"></path>
               <path d="M12 16h4"></path>
               <path d="M8 11h.01"></path>
-              <path d="M8 16h.01"></path></svg><span>Semua Laporan</span></a><a class="text-link" href="{{ route('dashboard.admin') }}#top-priorities"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list-ordered" aria-hidden="true">
+              <path d="M8 16h.01"></path></svg><span>Semua Laporan</span></a><a class="text-link" href="{{ route('admin.priorities.index') }}"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list-ordered" aria-hidden="true">
               <path d="M11 5h10"></path>
               <path d="M11 12h10"></path>
               <path d="M11 19h10"></path>

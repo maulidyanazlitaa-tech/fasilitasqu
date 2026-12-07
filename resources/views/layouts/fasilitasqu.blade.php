@@ -4,7 +4,8 @@
     $laravelPages = [
         'PUB-02',
         'PUB-03',
-        
+    ];
+
     $laravelDashboardPages = [
         'PUB-02',
         'PEL-01',
@@ -33,7 +34,7 @@
     <link rel="stylesheet" href="{{ asset('fasilitasqu/assets/styles.css') }}">
     <link rel="stylesheet" href="{{ asset('fasilitasqu/assets/prototype.css') }}">
 
-    @if (!in_array($pageCode, $laravelPages, true))
+    @if (!in_array($pageCode, $laravelPages, true) && !in_array($pageCode, $laravelDashboardPages, true))
       <script defer src="{{ asset('fasilitasqu/assets/app.js') }}"></script>
     @endif
   </head>
