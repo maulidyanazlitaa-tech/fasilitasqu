@@ -19,7 +19,8 @@ use Illuminate\Validation\ValidationException;
 class ReportController extends Controller
 {
     public function __construct(
-        private readonly ReportService $reportService
+        private readonly ReportService $reportService,
+        private readonly PriorityService $priorityService
     ) {}
 
     /**
@@ -300,6 +301,14 @@ class ReportController extends Controller
                 'changed_at' => now(),
             ]);
         });
+
+        if ($validated['decision'] === 'terverifikasi') {
+            $this->priorityService->calculateForReport(
+                Laporan::with('fasilitas.kategori')->findOrFail($report->id)
+            );
+        } else {
+            $report->priority()->delete();
+        }
 
         $message = $validated['decision'] === 'terverifikasi'
             ? 'Laporan berhasil diverifikasi.'

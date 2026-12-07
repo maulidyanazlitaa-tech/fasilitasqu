@@ -101,7 +101,6 @@ Route::get('/{prototypePage}.html', function (Request $request, string $prototyp
 
         return redirect()->route($priorityRoute);
     }
-
     $prototypePath = public_path("fasilitasqu/pages/{$prototypePage}.html");
 
     abort_unless(is_file($prototypePath), 404);
@@ -116,6 +115,13 @@ Route::redirect('/fasilitasqu/pages/PUB-02.html', '/login');
 Route::redirect('/fasilitasqu/pages/PUB-02b.html', '/login');
 
 Route::get('/', function () {
+  feature/reporter-dashboard-priorities
+    if (! auth()->check()) {
+        return redirect()->route('login');
+    }
+
+    return redirect()->route('dashboard');
+});
     return view('auth.landing');
 })->name('landing');
 
@@ -221,10 +227,20 @@ Route::middleware('auth')->group(function () {
             // PENUGASAN LAPORAN KEPADA PETUGAS
             Route::post('/reports/{report}/assign', [ReportController::class, 'assign'])
                 ->name('reports.assign');
+
+            // HITUNG ULANG SKOR PRIORITAS
+            Route::post('/priorities/recalculate', [PriorityController::class, 'recalculate'])
+                ->name('priorities.recalculate');
         });
 
     // PELAPORAN MASYARAKAT
     Route::middleware('role:masyarakat')->group(function () {
+        // DAFTAR DAN DETAIL FASILITAS UNTUK MASYARAKAT
+        Route::get('/facilities', [FacilityController::class, 'index'])
+            ->name('facilities.index');
+
+        Route::get('/facilities/{facility}', [FacilityController::class, 'show'])
+            ->name('facilities.show');
 
         // DAFTAR LAPORAN MASYARAKAT
         Route::get('/reports', [ReportController::class, 'index'])

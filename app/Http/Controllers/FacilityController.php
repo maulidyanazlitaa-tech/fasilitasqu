@@ -116,6 +116,13 @@ class FacilityController extends Controller
         return view('facilities.create', compact('categories'));
     }
 
+    public function show(Fasilitas $facility)
+    {
+        $facility->load('kategori');
+
+        return view('facilities.show', compact('facility'));
+    }
+
     public function store(StoreFacilityRequest $request)
     {
         $this->facilityService->createFacility(
