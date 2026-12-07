@@ -11,22 +11,24 @@ class PriorityService
 {
     public function assign(Laporan $report, string $level, string $reason, int $adminId): Prioritas
     {
-        $priority = Prioritas::firstOrNew(['report_id' => $report->id]);
-        $priority->priority_level = $level;
-        $priority->priority_reason = $reason;
-        $priority->assigned_by = $adminId;
-        $priority->save();
+        return DB::transaction(function () use ($report, $level, $reason, $adminId): Prioritas {
+            $priority = Prioritas::firstOrNew(['report_id' => $report->id]);
+            $priority->priority_level = $level;
+            $priority->priority_reason = $reason;
+            $priority->assigned_by = $adminId;
+            $priority->save();
 
-        PriorityChangeLog::create([
-            'priority_id' => $priority->id,
-            'changed_by' => $adminId,
-            'old_level' => null,
-            'new_level' => $level,
-            'reason' => $reason,
-            'changed_at' => now(),
-        ]);
+            PriorityChangeLog::create([
+                'priority_id' => $priority->id,
+                'changed_by' => $adminId,
+                'old_level' => null,
+                'new_level' => $level,
+                'reason' => $reason,
+                'changed_at' => now(),
+            ]);
 
-        return $priority;
+            return $priority;
+        });
     }
 
     public function change(Prioritas $priority, string $level, string $reason, int $adminId): void

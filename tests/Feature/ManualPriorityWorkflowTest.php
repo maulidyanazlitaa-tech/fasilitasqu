@@ -7,6 +7,7 @@ use App\Models\Kategori;
 use App\Models\Laporan;
 use App\Models\Prioritas;
 use App\Models\User;
+use App\Services\PriorityService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -84,6 +85,46 @@ class ManualPriorityWorkflowTest extends TestCase
                 'assigned_by' => $admin->id,
                 'score' => null,
             ]);
+        }
+    }
+
+    public function test_assign_rolls_back_priority_creation_when_audit_logging_fails(): void
+    {
+        $admin = $this->user('admin');
+        $report = $this->report($this->user('masyarakat'));
+        DB::unprepared("CREATE TRIGGER fail_priority_audit BEFORE INSERT ON priority_change_logs
+            WHEN NEW.reason = 'Audit rejected.'
+            BEGIN SELECT RAISE(ABORT, 'Audit rejected.'); END");
+
+        try {
+            app(PriorityService::class)->assign($report, 'tinggi', 'Audit rejected.', $admin->id);
+            $this->fail('Priority assignment must fail when its audit insert fails.');
+        } catch (QueryException) {
+            $this->assertDatabaseMissing('priorities', ['report_id' => $report->id]);
+            $this->assertDatabaseCount('priority_change_logs', 0);
+        }
+    }
+
+    public function test_assign_rolls_back_priority_update_when_audit_logging_fails(): void
+    {
+        $admin = $this->user('admin');
+        $report = $this->report($this->user('masyarakat'));
+        $service = app(PriorityService::class);
+        $priority = $service->assign($report, 'tinggi', 'Initial assignment.', $admin->id);
+        DB::unprepared("CREATE TRIGGER fail_priority_audit BEFORE INSERT ON priority_change_logs
+            WHEN NEW.reason = 'Audit rejected.'
+            BEGIN SELECT RAISE(ABORT, 'Audit rejected.'); END");
+
+        try {
+            $service->assign($report, 'rendah', 'Audit rejected.', $admin->id);
+            $this->fail('Priority assignment must fail when its audit insert fails.');
+        } catch (QueryException) {
+            $this->assertDatabaseHas('priorities', [
+                'id' => $priority->id,
+                'priority_level' => 'tinggi',
+                'priority_reason' => 'Initial assignment.',
+            ]);
+            $this->assertDatabaseCount('priority_change_logs', 1);
         }
     }
 
