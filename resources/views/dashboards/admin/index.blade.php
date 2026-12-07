@@ -270,7 +270,7 @@
                                 @forelse ($topPriorities as $index => $report)
                                     @php
                                         $priorityLevel = strtolower(
-                                            str_replace(' ', '-', $report->priority->level)
+                                            str_replace(' ', '-', $report->priority->priority_level)
                                         );
 
                                         $reportNumber = 'LP-' . str_pad(
@@ -298,13 +298,11 @@
 
                                             <span class="badge priority priority--{{ $priorityLevel }}">
                                                 <span class="badge-dot"></span>
-                                                {{ ucfirst($report->priority->level) }}
+                                                {{ ucfirst($report->priority->priority_level) }}
                                             </span>
                                         </div>
 
-                                        <span class="top-priority-score">
-                                            {{ number_format((float) $report->priority->score, 2, ',', '.') }}
-                                        </span>
+                                        <span class="muted">{{ $report->priority->priority_reason }}</span>
 
                                     </div>
 
@@ -344,7 +342,7 @@
                             </strong>
 
                             <p>
-                                Verifikasi laporan dengan teliti. Skor dihitung dari kerusakan, dampak,
+                                Verifikasi laporan dengan teliti. Prioritas ditentukan admin berdasarkan peninjauan laporan,
                                 frekuensi, dan umur laporan.
                             </p>
                             <p>

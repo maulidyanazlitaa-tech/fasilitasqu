@@ -12,7 +12,7 @@
               <path d="M20 10.656V21"></path>
               <path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15"></path>
               <path d="M4 18.463V21"></path>
-              <path d="M8 14.656V21"></path></svg><span>Rekap Kondisi</span></a><a class="text-link" href="{{ asset('fasilitasqu/pages/KRD-02.html') }}"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list-ordered" aria-hidden="true">
+              <path d="M8 14.656V21"></path></svg><span>Rekap Kondisi</span></a><a class="text-link" href="{{ route('koordinator.priorities.index') }}"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list-ordered" aria-hidden="true">
               <path d="M11 5h10"></path>
               <path d="M11 12h10"></path>
               <path d="M11 19h10"></path>

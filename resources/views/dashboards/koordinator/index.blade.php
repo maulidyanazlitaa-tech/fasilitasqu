@@ -286,6 +286,12 @@
                         {{-- TOP 5 PRIORITAS PERBAIKAN --}}
                         <section class="panel app-section" data-layer="Panel/Konten" data-layer-id="KRD-01-layer-26">
 
+                            <div class="stats-grid" aria-label="Jumlah laporan per prioritas">
+                                @foreach (['tinggi' => 'Tinggi', 'sedang' => 'Sedang', 'rendah' => 'Rendah'] as $key => $label)
+                                    <div class="stat-card"><span>{{ $label }}</span><strong>{{ $priorityCounts[$key] ?? 0 }}</strong></div>
+                                @endforeach
+                            </div>
+
                             <div class="panel-heading" data-layer="Panel/Judul" data-layer-id="KRD-01-layer-27">
 
                                 <div>
@@ -294,7 +300,7 @@
                                     </h4>
 
                                     <p class="muted">
-                                        Laporan dengan skor prioritas tertinggi.
+                                        Laporan berdasarkan prioritas yang ditetapkan admin.
                                     </p>
                                 </div>
 
@@ -309,8 +315,8 @@
                                             <th>Peringkat</th>
                                             <th>Fasilitas</th>
                                             <th>No. Laporan</th>
-                                            <th>Skor</th>
                                             <th>Level</th>
+                                            <th>Alasan</th>
                                             <th>Status</th>
                                         </tr>
                                     </thead>
@@ -322,7 +328,7 @@
                                             @php
                                                 $priority = $report->priority;
 
-                                                $level = strtolower($priority->level ?? '');
+                                                $level = strtolower($priority->priority_level ?? '');
 
                                                 $levelClass = in_array(
                                                     $level,
@@ -354,14 +360,6 @@
                                                 </td>
 
                                                 <td>
-                                                    <span class="table-score">
-                                                        {{ $priority && $priority->score !== null
-                                                            ? number_format((float) $priority->score, 2, ',', '.')
-                                                            : '-' }}
-                                                    </span>
-                                                </td>
-
-                                                <td>
 
                                                     @if ($levelClass)
 
@@ -379,6 +377,8 @@
                                                     @endif
 
                                                 </td>
+
+                                                <td>{{ $priority->priority_reason }}</td>
 
                                                 <td>
 
@@ -398,12 +398,6 @@
 
                                                         <span class="badge badge--done">
                                                             Selesai
-                                                        </span>
-
-                                                    @elseif ($report->status === 'ditolak')
-
-                                                        <span class="badge">
-                                                            Ditolak
                                                         </span>
 
                                                     @elseif ($report->status === 'menunggu_verifikasi')

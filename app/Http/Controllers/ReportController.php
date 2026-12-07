@@ -8,6 +8,7 @@ use App\Models\Fasilitas;
 use App\Models\Foto;
 use App\Models\Laporan;
 use App\Services\ReportService;
+use App\Services\PriorityService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -214,6 +215,13 @@ class ReportController extends Controller
                 'between:1,5',
             ],
 
+            'priority_level' => [
+                'nullable', 'required_if:decision,terverifikasi', 'in:tinggi,sedang,rendah',
+            ],
+            'priority_reason' => [
+                'nullable', 'required_if:decision,terverifikasi', 'string', 'min:5', 'max:1000',
+            ],
+
             'rejection_reason' => [
                 'nullable',
                 'required_if:decision,ditolak',
@@ -265,6 +273,13 @@ class ReportController extends Controller
 
                 $lockedReport->rejection_reason = null;
 
+                app(PriorityService::class)->assign(
+                    $lockedReport,
+                    $validated['priority_level'],
+                    $validated['priority_reason'],
+                    (int) Auth::id()
+                );
+
                 $note = 'Laporan telah diverifikasi oleh admin.';
 
             } else {
@@ -293,6 +308,29 @@ class ReportController extends Controller
         return redirect()
             ->route('reports.show', $report->id)
             ->with('success', $message);
+    }
+
+    public function updatePriority(Request $request, Laporan $report, PriorityService $priorityService)
+    {
+        $validated = $request->validate([
+            'priority_level' => ['required', 'in:tinggi,sedang,rendah'],
+            'reason' => ['required', 'string', 'min:5', 'max:1000'],
+        ]);
+
+        DB::transaction(function () use ($report, $priorityService, $validated) {
+            $lockedReport = Laporan::whereKey($report->id)->lockForUpdate()->firstOrFail();
+            if (!in_array($lockedReport->status, ['terverifikasi', 'dalam_penanganan', 'selesai'], true)) {
+                throw ValidationException::withMessages(['priority_level' => 'Prioritas hanya dapat diubah setelah laporan diterima.']);
+            }
+            $priority = $lockedReport->priority()->lockForUpdate()->first();
+            if ($priority) {
+                $priorityService->change($priority, $validated['priority_level'], $validated['reason'], (int) Auth::id());
+            } else {
+                $priorityService->assign($lockedReport, $validated['priority_level'], $validated['reason'], (int) Auth::id());
+            }
+        });
+
+        return back()->with('success', 'Prioritas laporan berhasil diperbarui.');
     }
 
     public function assign(Request $request, Laporan $report)

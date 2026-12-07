@@ -61,10 +61,15 @@ class Laporan extends Model
         return $this->hasMany(Foto::class, 'report_id');
     }
 
-    // Hasil perhitungan prioritas
+    // Prioritas manual laporan
     public function priority()
     {
         return $this->hasOne('App\\Models\\Prioritas', 'report_id');
+    }
+
+    public function priorityChangeLogs()
+    {
+        return $this->hasManyThrough(PriorityChangeLog::class, Prioritas::class, 'report_id', 'priority_id');
     }
 
     // Riwayat perubahan status

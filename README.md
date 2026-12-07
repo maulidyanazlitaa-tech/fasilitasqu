@@ -7,6 +7,55 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## FasilitasQu Setup
+
+### Production migration checklist
+
+Before applying migrations in production:
+
+1. Take and verify a restorable database backup.
+2. Check database health, free disk space, table sizes, indexes, foreign keys, and active long-running transactions.
+3. Test the migration and rollback procedure against a restored copy with representative schema and data volume. Do not infer production duration from a small development database.
+4. Schedule a maintenance window when the table size or DDL behavior could cause blocking. Column nullability changes on MariaDB 10.4 can rebuild or lock a table and may wait for metadata locks; this release does not force `ALGORITHM=INSTANT` or promise online DDL.
+5. Apply the migration, inspect the migration result and schema, and verify legacy priority values, manual priorities, audit history, and application workflows before reopening traffic.
+
+MariaDB 10.4 reached the end of community maintenance on 18 June 2024. Upgrade planning should target a MariaDB release that is still supported by the project operator and deployment platform; MariaDB 11.4 is currently listed as community-maintained through 29 May 2029. Recheck the vendor lifecycle before scheduling an upgrade. See the [MariaDB maintenance policy](https://mariadb.org/about/).
+
+The manual-priority migration changes nullability for legacy score columns. Its rollback refuses to proceed if a manual priority, audit row, or legacy `NULL` exists; no score is fabricated, and rollback must then be handled through a forward migration or a separately planned data migration. DDL behavior varies by MariaDB version and table size, so use a maintenance window if representative staging results do not establish an acceptable operational plan.
+
+### Production installation
+
+1. Install PHP and JavaScript dependencies for the deployment environment.
+2. Configure production environment values, including the production database, `APP_ENV=production`, and `APP_DEBUG=false`.
+3. Generate `APP_KEY` with `php artisan key:generate` only when the deployment does not already have a key.
+4. Apply schema migrations with `php artisan migrate --force`.
+5. Seed the standard facility categories with `php artisan db:seed --force`. `DatabaseSeeder` does not create users or demo facilities.
+6. Create the first administrator from an interactive terminal with `php artisan fasilitasqu:bootstrap-admin`. The command requests a name and email, then asks for a password twice using hidden input. It refuses to run if an admin already exists or the email belongs to another account.
+7. Sign in as the administrator and add the real campus facilities through the admin dashboard.
+
+Do not run demo seeders on a production database. The admin bootstrap command requires a cache store that supports atomic locks; the standard database, file, and Redis cache stores support this.
+
+### Presentation database
+
+Use a separate database containing only presentation data:
+
+1. Apply migrations, then run `php artisan db:seed --class=CategorySeeder`.
+2. Run `php artisan db:seed --class=FacilitySeeder` to add the example facility. It depends on the category seeder and does not overwrite an existing facility with the same name and building.
+3. Provide `FASILITASQU_DEMO_PASSWORD` to the process through a protected environment or secret manager. Use a password of at least 12 characters; do not put the value in source control, command arguments, shell history, or logs.
+4. Run `php artisan db:seed --class=RoleUserSeeder` explicitly. The seeder creates all four demo accounts in one transaction. It is safe to rerun: matching demo accounts are left unchanged, while a reserved email or NIM used by different account data stops the seeder before any writes. It does not display the configured password.
+5. Remove the password from the process environment after seeding and verify each account's role access before the presentation.
+
+Demo account emails are:
+
+| Role | Email |
+| --- | --- |
+| Admin | `admin@fasilitasqu.test` |
+| Koordinator | `koordinator@fasilitasqu.test` |
+| Petugas | `petugas@fasilitasqu.test` |
+| Masyarakat | `masyarakat@fasilitasqu.test` |
+
+All demo accounts use the operator-supplied presentation password. The demo masyarakat account is approved so it can submit reports. The seeder is never called by the standard `DatabaseSeeder`; do not use it with production data.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

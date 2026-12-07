@@ -20,7 +20,10 @@ class FasilitasQuWorkflowsTest extends TestCase
 
     private function user(string $role): User
     {
-        return User::factory()->create(['role' => $role]);
+        return User::factory()->create([
+            'role' => $role,
+            'password' => 'password',
+        ]);
     }
 
     private function category(): Kategori
@@ -75,6 +78,27 @@ class FasilitasQuWorkflowsTest extends TestCase
         $response->assertDontSee('category-divider-photo');
     }
 
+    public function test_login_page_only_renders_the_laravel_login_form(): void
+    {
+        $response = $this->get(route('login'))->assertOk();
+        $content = $response->getContent();
+
+        $this->assertSame(1, substr_count($content, '<h1'));
+        $this->assertSame(1, substr_count($content, '<form'));
+        $response->assertSee('action="'.route('login.process').'"', false)
+            ->assertSee('name="_token"', false)
+            ->assertSee('name="email"', false)
+            ->assertSee('name="password"', false)
+            ->assertSee('data-password-toggle', false)
+            ->assertSee('name="remember"', false)
+            ->assertSee(route('register'))
+            ->assertDontSee('Khusus demo prototype')
+            ->assertDontSee('Masuk sebagai Pelapor')
+            ->assertDontSee('Masuk sebagai Admin')
+            ->assertDontSee('Masuk sebagai Petugas')
+            ->assertDontSee('Masuk sebagai Koordinator');
+    }
+
     public function test_facility_seeder_uses_the_kategori_model(): void
     {
         $this->seed([CategorySeeder::class, FacilitySeeder::class]);
@@ -103,7 +127,10 @@ class FasilitasQuWorkflowsTest extends TestCase
                 ->assertRedirect(route('login'));
         }
         $this->get('/ADM-01.html')
-            ->assertRedirect('/fasilitasqu/pages/ADM-01.html');
+            ->assertRedirect(route('login'));
+        $this->actingAs($this->user('admin'))->get('/ADM-01.html')
+            ->assertRedirect(route('dashboard.admin'));
+        $this->post(route('logout'));
 
         foreach (['masyarakat', 'admin', 'petugas', 'koordinator'] as $role) {
             $user = $this->user($role);
@@ -476,7 +503,7 @@ class FasilitasQuWorkflowsTest extends TestCase
         $photo = $report->photos()->firstOrFail();
         $response->assertRedirect(route('reports.show', $report));
         $this->assertSame('menunggu_verifikasi', $report->status);
-        Storage::disk('private')->assertExists($photo->file_path);
+        $this->assertTrue(Storage::disk('private')->exists($photo->file_path));
         $this->assertDatabaseHas('report_status_logs', [
             'report_id' => $report->id,
             'old_status' => null,
@@ -579,7 +606,7 @@ class FasilitasQuWorkflowsTest extends TestCase
         $this->assertSame(0, $report->statusLogs()->count());
 
         $this->post(route('admin.reports.verify', $report), [
-            'decision' => 'terverifikasi', 'damage_level' => 3,
+            'decision' => 'terverifikasi', 'damage_level' => 3, 'priority_level' => 'sedang', 'priority_reason' => 'Kerusakan memengaruhi kegiatan rutin.',
         ])->assertRedirect(route('reports.show', $report));
         $this->post(route('admin.reports.verify', $report), [
             'decision' => 'ditolak', 'rejection_reason' => 'Alasan penolakan yang valid',
@@ -606,7 +633,7 @@ class FasilitasQuWorkflowsTest extends TestCase
 
         foreach ([$citizen, $assigned, $this->user('koordinator')] as $notAdmin) {
             $this->actingAs($notAdmin)->post(route('admin.reports.verify', $report), [
-                'decision' => 'terverifikasi', 'damage_level' => 3,
+                'decision' => 'terverifikasi', 'damage_level' => 3, 'priority_level' => 'sedang', 'priority_reason' => 'Kerusakan memengaruhi kegiatan rutin.',
             ])->assertForbidden();
             $this->post(route('admin.reports.assign', $report), ['assigned_to' => $assigned->id])
                 ->assertForbidden();
@@ -617,9 +644,9 @@ class FasilitasQuWorkflowsTest extends TestCase
             'description' => 'Pelaporan sebagai petugas tidak diperbolehkan.',
         ])->assertForbidden();
 
-        auth()->logout();
+        $this->app['auth']->logout();
         $this->post(route('admin.reports.verify', $report), [
-            'decision' => 'terverifikasi', 'damage_level' => 3,
+            'decision' => 'terverifikasi', 'damage_level' => 3, 'priority_level' => 'sedang', 'priority_reason' => 'Kerusakan memengaruhi kegiatan rutin.',
         ])->assertRedirect(route('login'));
         $this->post(route('reports.progress', $report), ['note' => 'Selesai dilakukan.'])
             ->assertRedirect(route('login'));
@@ -651,7 +678,7 @@ class FasilitasQuWorkflowsTest extends TestCase
             ->assertSee('Belum ditugaskan');
 
         $this->actingAs($admin)->post(route('admin.reports.verify', $report), [
-            'decision' => 'terverifikasi', 'damage_level' => 3,
+            'decision' => 'terverifikasi', 'damage_level' => 3, 'priority_level' => 'sedang', 'priority_reason' => 'Kerusakan memengaruhi kegiatan rutin.',
         ])->assertRedirect(route('reports.show', $report));
         $this->get(route('admin.reports.index'))
             ->assertOk()
@@ -731,8 +758,8 @@ class FasilitasQuWorkflowsTest extends TestCase
         $photo = $report->photos()->create(['file_path' => $path]);
         $publicUrl = '/storage/'.$path;
 
-        Storage::disk('private')->assertExists($path);
-        Storage::disk('public')->assertMissing($path);
+        $this->assertTrue(Storage::disk('private')->exists($path));
+        $this->assertFalse(Storage::disk('public')->exists($path));
         $this->get($publicUrl)->assertClientError();
 
         $detail = $this->actingAs($owner)->get(route('reports.show', $report))->assertOk();

@@ -18,6 +18,8 @@ class ReportRepository
             'fasilitas',
             'photos',
             'priority',
+            'priority.changeLogs.changedBy',
+            'priority.assignedBy',
         ]);
 
         if ($user->role === 'masyarakat') {
@@ -80,6 +82,7 @@ class ReportRepository
             'verifiedBy:id,name,email',
             'photos',
             'priority',
+            'priority.changeLogs.changedBy',
             'statusLogs.changedBy:id,name,role',
         ])->findOrFail($id);
     }

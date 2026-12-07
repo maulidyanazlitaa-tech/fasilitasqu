@@ -2,9 +2,10 @@
 
 namespace Database\Seeders;
 
-use App\Models\Kategori;
 use App\Models\Fasilitas;
+use App\Models\Kategori;
 use Illuminate\Database\Seeder;
+use RuntimeException;
 
 class FacilitySeeder extends Seeder
 {
@@ -16,10 +17,12 @@ class FacilitySeeder extends Seeder
         )->first();
 
         if (!$category) {
-            return;
+            throw new RuntimeException(
+                'Run CategorySeeder before FacilitySeeder.'
+            );
         }
 
-        Fasilitas::updateOrCreate(
+        Fasilitas::firstOrCreate(
             [
                 'name' => 'Toilet Contoh',
                 'building' => 'Gedung Contoh',

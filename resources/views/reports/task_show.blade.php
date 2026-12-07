@@ -1,11 +1,11 @@
 @extends('layouts.fasilitasqu')
 
-@section('title', 'PTG-02 Detail Tugas — FasilitasQu')
+@section('title', 'PTG-02 Detail Tugas â€” FasilitasQu')
 @section('page-code', 'PTG-02')
 
 @section('content')
 
-    <!-- PTG-02 Detail Tugas — setiap data-layer adalah layer HTML yang dapat diperiksa. -->
+    <!-- PTG-02 Detail Tugas â€” setiap data-layer adalah layer HTML yang dapat diperiksa. -->
     <div class="dashboard-app">
       
 @include('layouts.partials.sidebar-petugas')
@@ -16,14 +16,14 @@
 
         <main class="dashboard-main" data-layer="Konten/Halaman Dashboard" data-layer-id="PTG-02-layer-6">
           <div class="page-enter">
-            <div data-screen="PTG-02 Detail Tugas — Desktop">
+            <div data-screen="PTG-02 Detail Tugas â€” Desktop">
               <div class="breadcrumb" data-layer="Navigasi/Breadcrumb" data-layer-id="PTG-02-layer-7">
                 <span><a class="text-link" href="PTG-01.html">Daftar Tugas</a></span><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right" aria-hidden="true">
                     <path d="m9 18 6-6-6-6"></path></svg>LP-2026-0001</span>
               </div>
               <div class="page-heading" data-layer="Header/Judul Halaman" data-layer-id="PTG-02-layer-8">
                 <div>
-                  <h1 class="title title--1" data-layer="Teks/Judul Utama — Detail Tugas" data-layer-id="PTG-02-layer-9">
+                  <h1 class="title title--1" data-layer="Teks/Judul Utama â€” Detail Tugas" data-layer-id="PTG-02-layer-9">
                     Detail Tugas
                   </h1>
                   <p class="muted">Kenali kerusakan dan lokasinya sebelum memulai perbaikan.</p>
@@ -40,8 +40,8 @@
               <div class="report-detail-layout">
                 <div>
                   <section class="panel report-info-panel" data-layer="Panel/Konten" data-layer-id="PTG-02-layer-10">
-                    <div class="panel-heading" data-layer="Panel/Judul — Informasi Laporan" data-layer-id="PTG-02-layer-11">
-                      <h4 class="title title--4" data-layer="Teks/Judul Kartu — Informasi Laporan" data-layer-id="PTG-02-layer-12">
+                    <div class="panel-heading" data-layer="Panel/Judul â€” Informasi Laporan" data-layer-id="PTG-02-layer-11">
+                      <h4 class="title title--4" data-layer="Teks/Judul Kartu â€” Informasi Laporan" data-layer-id="PTG-02-layer-12">
                         Informasi Laporan
                       </h4>
                       <span class="badge badge--verified"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shield-check" aria-hidden="true">
@@ -51,12 +51,12 @@
                     <div class="panel-body">
                       <div class="report-facility-heading">
                         <span class="eyebrow">Toilet &amp; Saluran Air</span>
-                        <h3 class="title title--3" data-layer="Teks/Subjudul — Toilet Gedung A Lt.2" data-layer-id="PTG-02-layer-13">
+                        <h3 class="title title--3" data-layer="Teks/Subjudul â€” Toilet Gedung A Lt.2" data-layer-id="PTG-02-layer-13">
                           Toilet Gedung A Lt.2
                         </h3>
                         <span class="muted location-inline"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-map-pin" aria-hidden="true">
                             <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path>
-                            <circle cx="12" cy="10" r="3"></circle></svg>Gedung A · Universitas Jambi</span>
+                            <circle cx="12" cy="10" r="3"></circle></svg>Gedung A Â· Universitas Jambi</span>
                       </div>
                       <div class="info-list">
                         <div>
@@ -82,8 +82,8 @@
                     </div>
                   </section>
                   <section class="panel report-location-panel" data-layer="Panel/Konten" data-layer-id="PTG-02-layer-14">
-                    <div class="panel-heading" data-layer="Panel/Judul — Lokasi Kerusakan" data-layer-id="PTG-02-layer-15">
-                      <h4 class="title title--4" data-layer="Teks/Judul Kartu — Lokasi Kerusakan" data-layer-id="PTG-02-layer-16">
+                    <div class="panel-heading" data-layer="Panel/Judul â€” Lokasi Kerusakan" data-layer-id="PTG-02-layer-15">
+                      <h4 class="title title--4" data-layer="Teks/Judul Kartu â€” Lokasi Kerusakan" data-layer-id="PTG-02-layer-16">
                         Lokasi Kerusakan
                       </h4>
                       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-map-pin" aria-hidden="true">
@@ -208,19 +208,18 @@
                         </button>
                       </div>
                       <div class="map-attribution">
-                        Peta ilustrasi kampus · Bukan untuk navigasi
+                        Peta ilustrasi kampus Â· Bukan untuk navigasi
                       </div>
                     </div>
                     <div class="location-coordinates">
-                      <span>Gedung A · Kampus Mendalo</span><span>-1.610248, 103.520641</span>
+                      <span>Gedung A Â· Kampus Mendalo</span><span>-1.610248, 103.520641</span>
                     </div>
                   </section>
                 </div>
                 <aside data-layer="Panel/Samping" data-layer-id="PTG-02-layer-18">
                   <div class="task-priority-card">
-                    <div class="eyebrow">SKOR PRIORITAS PERBAIKAN</div>
-                    <div class="task-big-score">4,28<span>/ 5,00</span></div>
-                    <span class="badge priority priority--tinggi"><span class="badge-dot"></span>Tinggi</span>
+                    <div class="eyebrow">PRIORITAS PERBAIKAN</div>
+                    <p class="muted">Prioritas manual dan alasannya mengikuti data laporan.</p>
                     <p>Penanganan diurutkan berdasarkan tingkat kebutuhan perbaikan fasilitas.</p>
                     <button class="button button--primary button--md" type="button">
                       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-wrench" aria-hidden="true">
@@ -234,8 +233,8 @@
                     </button>
                   </div>
                   <section class="panel app-section-small" data-layer="Panel/Konten" data-layer-id="PTG-02-layer-19">
-                    <div class="panel-heading" data-layer="Panel/Judul — Riwayat Status" data-layer-id="PTG-02-layer-20">
-                      <h4 class="title title--4" data-layer="Teks/Judul Kartu — Riwayat Status" data-layer-id="PTG-02-layer-21">
+                    <div class="panel-heading" data-layer="Panel/Judul â€” Riwayat Status" data-layer-id="PTG-02-layer-20">
+                      <h4 class="title title--4" data-layer="Teks/Judul Kartu â€” Riwayat Status" data-layer-id="PTG-02-layer-21">
                         Riwayat Status
                       </h4>
                       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clock-3" aria-hidden="true">
@@ -252,7 +251,7 @@
                             </svg>
                           </div>
                           <div class="timeline-content">
-                            <div class="timeline-date">07 Nov 2026 · 09.15</div>
+                            <div class="timeline-date">07 Nov 2026 Â· 09.15</div>
                             <span class="badge badge--waiting"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clock-3" aria-hidden="true">
                                 <circle cx="12" cy="12" r="10"></circle>
                                 <path d="M12 6v6h4"></path></svg>Menunggu Verifikasi</span>
@@ -268,7 +267,7 @@
                             </svg>
                           </div>
                           <div class="timeline-content">
-                            <div class="timeline-date">08 Nov 2026 · 10.30</div>
+                            <div class="timeline-date">08 Nov 2026 Â· 10.30</div>
                             <span class="badge badge--verified"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shield-check" aria-hidden="true">
                                 <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
                                 <path d="m9 12 2 2 4-4"></path></svg>Terverifikasi</span>

@@ -14,7 +14,7 @@
                     <div class="page-heading" data-layer="Header/Judul Halaman" data-layer-id="ADM-09-layer-7">
                         <div>
                             <h1 class="title title--1" data-layer="Teks/Judul Utama — Kelola Kategori" data-layer-id="ADM-09-layer-8">Kelola Kategori</h1>
-                            <p class="muted">Atur kategori fasilitas dan bobot dampaknya dalam perhitungan prioritas.</p>
+                            <p class="muted">Atur kategori fasilitas yang digunakan pada laporan kampus.</p>
                         </div>
                         <div class="page-heading-actions">
                             <a class="button button--primary button--md" href="{{ route('admin.categories.create') }}">
