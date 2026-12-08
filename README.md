@@ -29,7 +29,7 @@ The manual-priority migration changes nullability for legacy score columns. Its 
 2. Configure production environment values, including the production database, `APP_ENV=production`, and `APP_DEBUG=false`.
 3. Generate `APP_KEY` with `php artisan key:generate` only when the deployment does not already have a key.
 4. Apply schema migrations with `php artisan migrate --force`.
-5. Seed the standard facility categories with `php artisan db:seed --force`. `DatabaseSeeder` does not create users or demo facilities.
+5. Seed only the standard facility categories with `php artisan db:seed --class=CategorySeeder --force`. The default `DatabaseSeeder` also runs `FacilitySeeder`, which inserts 14 example facilities; do not run it for production data.
 6. Create the first administrator from an interactive terminal with `php artisan fasilitasqu:bootstrap-admin`. The command requests a name and email, then asks for a password twice using hidden input. It refuses to run if an admin already exists or the email belongs to another account.
 7. Sign in as the administrator and add the real campus facilities through the admin dashboard.
 
@@ -40,7 +40,7 @@ Do not run demo seeders on a production database. The admin bootstrap command re
 Use a separate database containing only presentation data:
 
 1. Apply migrations, then run `php artisan db:seed --class=CategorySeeder`.
-2. Run `php artisan db:seed --class=FacilitySeeder` to add the example facility. It depends on the category seeder and does not overwrite an existing facility with the same name and building.
+2. Run `php artisan db:seed --class=FacilitySeeder` to add 14 example facilities. It depends on the category seeder and does not overwrite an existing facility with the same name and building.
 3. Provide `FASILITASQU_DEMO_PASSWORD` to the process through a protected environment or secret manager. Use a password of at least 12 characters; do not put the value in source control, command arguments, shell history, or logs.
 4. Run `php artisan db:seed --class=RoleUserSeeder` explicitly. The seeder creates all four demo accounts in one transaction. It is safe to rerun: matching demo accounts are left unchanged, while a reserved email or NIM used by different account data stops the seeder before any writes. It does not display the configured password.
 5. Remove the password from the process environment after seeding and verify each account's role access before the presentation.

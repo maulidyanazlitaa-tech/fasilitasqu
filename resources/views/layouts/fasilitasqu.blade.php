@@ -15,10 +15,15 @@
         'PEL-05',
         'PEL-07',
         'PEL-08',
+        'ADM-02',
         'ADM-01',
+        'ADM-03a',
+        'ADM-05',
         'ADM-07',
         'ADM-VERIFIKASI',
+        'PTG-02',
         'PTG-01',
+        'KRD-02',
         'KRD-01',
     ];
 @endphp
