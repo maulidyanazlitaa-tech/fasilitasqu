@@ -7,8 +7,9 @@ use App\Http\Requests\StoreReportRequest;
 use App\Models\Fasilitas;
 use App\Models\Foto;
 use App\Models\Laporan;
-use App\Services\ReportService;
 use App\Services\PriorityService;
+use App\Services\ReportService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -51,36 +52,54 @@ class ReportController extends Controller
      */
     public function adminIndex(Request $request)
     {
-        $query = Laporan::with([
-            'user:id,name,email',
-            'fasilitas',
-            'assignedTo:id,name',
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'status' => [
+                'nullable',
+                'in:menunggu_verifikasi,terverifikasi,dalam_penanganan,selesai,ditolak',
+            ],
+            'report_id' => ['nullable', 'integer', 'min:1'],
         ]);
 
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
+        $query = Laporan::with([
+            'user:id,name,email',
+            'fasilitas:id,category_id,name,building',
+            'fasilitas.kategori:id,name',
+            'assignedTo:id,name',
+            'priority:id,report_id,priority_level,priority_reason',
+        ]);
+
+        if (!empty($filters['status'])) {
+            $query->where('status', $filters['status']);
         }
 
-        if ($request->filled('report_id') && ctype_digit((string) $request->report_id)) {
-            $query->whereKey((int) $request->report_id);
+        if (!empty($filters['report_id'])) {
+            $query->whereKey((int) $filters['report_id']);
+        }
+
+        $search = trim($filters['search'] ?? '');
+        if ($search !== '') {
+            $reportNumber = ltrim($search, '#');
+
+            $query->where(function (Builder $matches) use ($search, $reportNumber) {
+                $matches->whereHas('user', function (Builder $userQuery) use ($search) {
+                    $userQuery->where('name', 'like', "%{$search}%");
+                })->orWhereHas('fasilitas', function (Builder $facilityQuery) use ($search) {
+                    $facilityQuery->where('name', 'like', "%{$search}%");
+                });
+
+                if (ctype_digit($reportNumber)) {
+                    $matches->orWhere('id', (int) $reportNumber);
+                }
+            });
         }
 
         $reports = $query->latest()->paginate(10)->withQueryString();
-
-        $pendingReports = Laporan::where(
-            'status',
-            'menunggu_verifikasi'
-        )->count();
-
         $petugas = User::where('role', 'petugas')
             ->orderBy('name')
             ->get(['id', 'name']);
 
-        return view('reports.admin-index', compact(
-            'reports',
-            'petugas',
-            'pendingReports'
-        ));
+        return view('reports.admin-index', compact('reports', 'petugas'));
     }
 
     /**
@@ -129,7 +148,7 @@ class ReportController extends Controller
 
         $report = $this->reportService->getReportById($report->id);
 
-        return view('reports.reporter-show', compact('report'));
+        return view('reports.show', compact('report'));
     }
 
     /**

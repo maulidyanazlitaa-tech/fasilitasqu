@@ -57,7 +57,7 @@
                                             <option value="">Pilih fasilitas kampus</option>
                                             @foreach ($facilities as $facility)
                                                 <option value="{{ $facility->id }}" @selected((string) old('facility_id', $selectedFacilityId) === (string) $facility->id) data-name="{{ $facility->name }}" data-building="{{ $facility->building }}" data-category="{{ $facility->kategori->name ?? 'Tanpa kategori' }}">
-                                                    {{ $facility->name }} — {{ $facility->building }}
+                                                    {{ $facility->kategori->name ?? 'Tanpa kategori' }} — {{ $facility->name }} ({{ $facility->building }})
                                                 </option>
                                             @endforeach
                                         </select>

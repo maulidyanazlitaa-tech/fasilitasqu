@@ -272,7 +272,7 @@ class FasilitasQuWorkflowsTest extends TestCase
             ->assertSee('<span>Antrian Verifikasi</span>', false)
             ->assertDontSee('Antrian Verifikasi Akun')
             ->assertSee('href="'.route('admin.reports.index').'"', false)
-            ->assertSee('report_id='.$pendingReport->id, false)
+            ->assertSee('href="'.route('reports.show', $pendingReport).'"', false)
             ->assertSee('Antrian Verifikasi Laporan Fasilitas')
             ->assertSee('Kursi kelas rusak.')
             ->assertDontSee('Laporan yang sudah diproses.')
@@ -526,6 +526,7 @@ class FasilitasQuWorkflowsTest extends TestCase
         $facility = $this->facility();
         $this->get(route('reports.create', ['facility_id' => $facility->id]))
             ->assertOk()
+            ->assertSee($facility->kategori->name . ' — ' . $facility->name . ' (' . $facility->building . ')')
             ->assertSee('value="'.$facility->id.'" selected', false);
     }
 
@@ -671,11 +672,20 @@ class FasilitasQuWorkflowsTest extends TestCase
         $petugas = $this->user('petugas');
         $report = $this->report($citizen, $this->facility());
 
+        $this->actingAs($admin)->get(route('admin.account-verifications.index'))
+            ->assertOk()
+            ->assertSee('href="'.route('reports.show', $report).'"', false);
         $this->actingAs($admin)->get(route('admin.reports.index'))
             ->assertOk()
             ->assertSee('dashboard-sidebar')
             ->assertSee('Semua Laporan')
-            ->assertSee('Belum ditugaskan');
+            ->assertSee('Belum ditugaskan')
+            ->assertDontSee('fasilitasqu/assets/app.js');
+        $this->get(route('reports.show', $report))
+            ->assertOk()
+            ->assertSee('Verifikasi Laporan')
+            ->assertSee(route('admin.reports.verify', $report), false)
+            ->assertDontSee('fasilitasqu/assets/app.js');
 
         $this->actingAs($admin)->post(route('admin.reports.verify', $report), [
             'decision' => 'terverifikasi', 'damage_level' => 3, 'priority_level' => 'sedang', 'priority_reason' => 'Kerusakan memengaruhi kegiatan rutin.',
@@ -688,6 +698,11 @@ class FasilitasQuWorkflowsTest extends TestCase
             'assigned_to' => $petugas->id,
         ])->assertRedirect(route('admin.reports.index'));
 
+        $this->actingAs($petugas)->get(route('reports.show', $report))
+            ->assertOk()
+            ->assertSee('Penyelesaian Penanganan')
+            ->assertSee(route('reports.progress', $report), false)
+            ->assertDontSee('fasilitasqu/assets/app.js');
         $this->actingAs($petugas)->post(route('reports.progress', $report), [
             'note' => 'Lampu sudah diganti dan menyala normal.',
         ])->assertRedirect(route('reports.show', $report));
@@ -715,6 +730,142 @@ class FasilitasQuWorkflowsTest extends TestCase
             'old_status' => 'dalam_penanganan',
             'new_status' => 'selesai',
         ]);
+    }
+
+    public function test_admin_all_reports_lists_database_records_and_manual_priority_for_every_status(): void
+    {
+        $admin = $this->user('admin');
+        $citizen = $this->user('masyarakat');
+        $citizen->update(['name' => 'Aulia Database']);
+        $petugas = $this->user('petugas');
+        $petugas->update(['name' => 'Petugas Database']);
+        $facility = $this->facility();
+        $facility->update(['name' => 'Ruang Komputer']);
+
+        $statuses = [
+            'menunggu_verifikasi',
+            'terverifikasi',
+            'dalam_penanganan',
+            'selesai',
+            'ditolak',
+        ];
+        $reports = [];
+
+        foreach ($statuses as $status) {
+            $attributes = ['status' => $status];
+            if (in_array($status, ['dalam_penanganan', 'selesai'], true)) {
+                $attributes['assigned_to'] = $petugas->id;
+            }
+
+            $reports[] = $this->report($citizen, $facility, $attributes);
+        }
+
+        $reports[1]->priority()->create([
+            'priority_level' => 'tinggi',
+            'priority_reason' => 'Perlu segera diperbaiki.',
+            'assigned_by' => $admin->id,
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->get(route('admin.reports.index'))
+            ->assertOk()
+            ->assertSee('Aulia Database')
+            ->assertSee('Ruang Komputer')
+            ->assertSee('Petugas Database')
+            ->assertSee('Tinggi')
+            ->assertSee('Perlu segera diperbaiki.')
+            ->assertDontSee('fasilitasqu/assets/app.js');
+
+        $this->assertSame(count($statuses), $response->viewData('reports')->total());
+        foreach ([
+            'Menunggu Verifikasi',
+            'Terverifikasi',
+            'Dalam Penanganan',
+            'Selesai',
+            'Ditolak',
+        ] as $statusLabel) {
+            $response->assertSee($statusLabel);
+        }
+    }
+
+    public function test_admin_all_reports_searches_database_fields_with_status_filter(): void
+    {
+        $admin = $this->user('admin');
+        $citizen = $this->user('masyarakat');
+        $citizen->update(['name' => 'Wulan Pelapor']);
+        $facility = $this->facility();
+        $facility->update(['name' => 'Laboratorium Filter']);
+        $target = $this->report($citizen, $facility, [
+            'status' => 'selesai',
+            'description' => 'Laporan yang harus ditemukan.',
+        ]);
+
+        $sameCitizenOtherStatus = $this->report($citizen, $facility, [
+            'status' => 'ditolak',
+            'description' => 'Laporan berstatus berbeda.',
+        ]);
+
+        $otherCitizen = $this->user('masyarakat');
+        $otherCitizen->update(['name' => 'Pengguna Lain']);
+        $otherFacility = $this->facility($facility->kategori);
+        $otherFacility->update(['name' => 'Gedung Berbeda']);
+        $otherReport = $this->report($otherCitizen, $otherFacility, [
+            'status' => 'selesai',
+            'description' => 'Laporan milik pengguna lain.',
+        ]);
+
+        foreach (['Wulan Pelapor', 'Laboratorium Filter', '#' . $target->id] as $search) {
+            $response = $this->actingAs($admin)
+                ->get(route('admin.reports.index', [
+                    'search' => $search,
+                    'status' => 'selesai',
+                ]))
+                ->assertOk()
+                ->assertSee('#' . $target->id)
+                ->assertSee('Laporan yang harus ditemukan.')
+                ->assertDontSee('Laporan berstatus berbeda.')
+                ->assertDontSee('Laporan milik pengguna lain.');
+
+            $this->assertSame(1, $response->viewData('reports')->total());
+        }
+
+        $this->assertDatabaseHas('reports', ['id' => $sameCitizenOtherStatus->id]);
+        $this->assertDatabaseHas('reports', ['id' => $otherReport->id]);
+    }
+
+    public function test_admin_all_reports_pagination_keeps_search_and_status_filters(): void
+    {
+        $admin = $this->user('admin');
+        $citizen = $this->user('masyarakat');
+        $facility = $this->facility();
+        $facility->update(['name' => 'Pagination Facility']);
+
+        for ($index = 0; $index < 11; $index++) {
+            $this->report($citizen, $facility, [
+                'status' => 'selesai',
+                'description' => 'Pagination report ' . $index,
+            ]);
+        }
+
+        $response = $this->actingAs($admin)
+            ->get(route('admin.reports.index', [
+                'search' => 'Pagination Facility',
+                'status' => 'selesai',
+            ]))
+            ->assertOk();
+        $reports = $response->viewData('reports');
+
+        $this->assertSame(11, $reports->total());
+        $this->assertSame(10, $reports->count());
+
+        $query = [];
+        parse_str(parse_url($reports->nextPageUrl(), PHP_URL_QUERY), $query);
+        $this->assertSame('Pagination Facility', $query['search']);
+        $this->assertSame('selesai', $query['status']);
+
+        $secondPage = $this->get($reports->nextPageUrl())->assertOk()->viewData('reports');
+        $this->assertSame(2, $secondPage->currentPage());
+        $this->assertSame(11, $secondPage->total());
     }
 
     public function test_private_photo_access_follows_report_roles_and_denies_guests_and_other_users(): void

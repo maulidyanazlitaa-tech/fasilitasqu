@@ -20,27 +20,58 @@
 
                     <div class="panel" data-layer="Panel/Konten" data-layer-id="ADM-05-layer-9">
                         <form class="filter-bar" method="GET" action="{{ route('admin.reports.index') }}" data-layer="Kontrol/Pencarian &amp; Filter" data-layer-id="ADM-05-layer-10">
-                            <div class="field search-field"><label class="visually-hidden" for="report-status">Filter status laporan</label><div class="select-wrap"><select id="report-status" name="status" aria-label="Filter status"><option value="">Semua Status</option>@foreach (['menunggu_verifikasi', 'terverifikasi', 'dalam_penanganan', 'selesai', 'ditolak'] as $status)<option value="{{ $status }}" @selected(request('status') === $status)>{{ ucwords(str_replace('_', ' ', $status)) }}</option>@endforeach</select><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></div></div>
+                            <div class="field search-field">
+                                <label class="visually-hidden" for="report-search">Cari nomor laporan, pelapor, atau fasilitas</label>
+                                <input id="report-search" type="search" name="search" value="{{ request('search') }}" placeholder="Cari nomor laporan, pelapor, atau fasilitas">
+                            </div>
+                            <div class="field">
+                                <label class="visually-hidden" for="report-status">Filter status laporan</label>
+                                <div class="select-wrap">
+                                    <select id="report-status" name="status" aria-label="Filter status">
+                                        <option value="">Semua Status</option>
+                                        @foreach (['menunggu_verifikasi', 'terverifikasi', 'dalam_penanganan', 'selesai', 'ditolak'] as $status)
+                                            <option value="{{ $status }}" @selected(request('status') === $status)>{{ ucwords(str_replace('_', ' ', $status)) }}</option>
+                                        @endforeach
+                                    </select>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+                                </div>
+                            </div>
+                            @if (request()->filled('report_id'))
+                                <input type="hidden" name="report_id" value="{{ request('report_id') }}">
+                            @endif
                             <button class="button button--outline button--sm" type="submit">Filter</button>
-                            @if (request()->filled('status'))<a class="button button--ghost button--sm" href="{{ route('admin.reports.index') }}">Reset</a>@endif
+                            @if (request()->filled('status') || request()->filled('search') || request()->filled('report_id'))
+                                <a class="button button--ghost button--sm" href="{{ route('admin.reports.index') }}">Reset</a>
+                            @endif
                             <span class="filter-total">{{ $reports->total() }} laporan</span>
                         </form>
 
                         <div class="table-scroll" data-layer="Tabel" data-layer-id="ADM-05-layer-13">
                             <table class="data-table">
-                                <thead><tr><th>No. Laporan</th><th>Pelapor</th><th>Fasilitas</th><th>Tanggal</th><th>Status</th><th>Petugas</th><th>Penugasan</th><th>Aksi</th></tr></thead>
+                                <thead><tr><th>No. Laporan</th><th>Pelapor</th><th>Fasilitas</th><th>Tanggal</th><th>Status</th><th>Prioritas</th><th>Petugas</th><th>Penugasan</th><th>Aksi</th></tr></thead>
                                 <tbody>
+                                    @php
+                                        $statusLabels = ['menunggu_verifikasi' => 'Menunggu Verifikasi', 'terverifikasi' => 'Terverifikasi', 'dalam_penanganan' => 'Dalam Penanganan', 'selesai' => 'Selesai', 'ditolak' => 'Ditolak'];
+                                        $statusClasses = ['menunggu_verifikasi' => 'badge--waiting', 'terverifikasi' => 'badge--verified', 'dalam_penanganan' => 'badge--progress', 'selesai' => 'badge--done', 'ditolak' => 'badge--rejected'];
+                                        $priorityLabels = ['tinggi' => 'Tinggi', 'sedang' => 'Sedang', 'rendah' => 'Rendah'];
+                                    @endphp
                                     @forelse ($reports as $report)
-                                        @php
-                                            $statusLabels = ['menunggu_verifikasi' => 'Menunggu Verifikasi', 'terverifikasi' => 'Terverifikasi', 'dalam_penanganan' => 'Dalam Penanganan', 'selesai' => 'Selesai', 'ditolak' => 'Ditolak'];
-                                            $statusClasses = ['menunggu_verifikasi' => 'badge--waiting', 'terverifikasi' => 'badge--verified', 'dalam_penanganan' => 'badge--progress', 'selesai' => 'badge--done', 'ditolak' => 'badge--rejected'];
-                                        @endphp
                                         <tr>
                                             <td><span class="report-id">#{{ $report->id }}</span></td>
                                             <td><div class="table-person"><span class="avatar avatar--small">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($report->user->name ?? '?', 0, 1)) }}</span>{{ $report->user->name ?? 'Pelapor tidak tersedia' }}</div></td>
                                             <td><strong>{{ $report->fasilitas->name ?? 'Fasilitas tidak tersedia' }}</strong><span class="table-sub">{{ \Illuminate\Support\Str::limit($report->description, 70) }}</span></td>
                                             <td class="no-wrap">{{ $report->created_at?->format('d M Y') ?? '—' }}</td>
                                             <td><span class="badge {{ $statusClasses[$report->status] ?? 'badge--waiting' }}">{{ $statusLabels[$report->status] ?? ucwords(str_replace('_', ' ', $report->status)) }}</span></td>
+                                            <td>
+                                                @if ($report->priority?->priority_level)
+                                                    <strong>{{ $priorityLabels[$report->priority->priority_level] ?? ucfirst($report->priority->priority_level) }}</strong>
+                                                    @if ($report->priority->priority_reason)
+                                                        <span class="table-sub">{{ \Illuminate\Support\Str::limit($report->priority->priority_reason, 60) }}</span>
+                                                    @endif
+                                                @else
+                                                    <span class="muted">Belum ditentukan</span>
+                                                @endif
+                                            </td>
                                             <td>{{ $report->assignedTo->name ?? 'Belum ditugaskan' }}</td>
                                             <td>
                                                 @if ($report->status === 'terverifikasi')
@@ -58,7 +89,7 @@
                                             <td><a class="button button--outline button--sm" href="{{ route('reports.show', $report) }}">Detail</a></td>
                                         </tr>
                                     @empty
-                                        <tr><td colspan="8" class="muted">Belum ada laporan.</td></tr>
+                                        <tr><td colspan="9" class="muted">Belum ada laporan.</td></tr>
                                     @endforelse
                                 </tbody>
                             </table>
