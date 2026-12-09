@@ -8,8 +8,8 @@ use App\Models\Laporan;
 use App\Models\Prioritas;
 use App\Models\User;
 use App\Services\PriorityService;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Database\QueryException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
@@ -203,6 +203,102 @@ class ManualPriorityWorkflowTest extends TestCase
         $this->assertSame('selesai', $report->fresh()->status);
         $this->assertSame('sedang', $report->priority()->value('priority_level'));
         $this->assertDatabaseCount('priorities', 1);
+    }
+
+    public function test_admin_can_assign_from_priority_page_and_assignment_is_logged_without_changing_priority(): void
+    {
+        $admin = $this->user('admin');
+        $petugas = $this->user('petugas');
+        $unapprovedPetugas = $this->user('petugas');
+        $unapprovedPetugas->update(['account_status' => 'pending']);
+        $report = $this->report($this->user('masyarakat'));
+        $this->verify($report, $admin, 'sedang');
+
+        $this->actingAs($admin)->get(route('admin.priorities.index'))
+            ->assertOk()
+            ->assertSee(route('admin.reports.assign', $report), false)
+            ->assertSee('Tugaskan')
+            ->assertSee($petugas->name)
+            ->assertDontSee($unapprovedPetugas->name);
+
+        $this->post(route('admin.reports.assign', $report), [
+            'assigned_to' => $petugas->id,
+        ])->assertRedirect(route('admin.priorities.index'))
+            ->assertSessionHas('success');
+
+        $report->refresh();
+        $this->assertSame($petugas->id, $report->assigned_to);
+        $this->assertSame('dalam_penanganan', $report->status);
+        $this->assertDatabaseHas('priorities', [
+            'report_id' => $report->id,
+            'priority_level' => 'sedang',
+            'priority_reason' => 'Mengganggu kegiatan belajar.',
+        ]);
+        $this->assertDatabaseHas('report_status_logs', [
+            'report_id' => $report->id,
+            'changed_by' => $admin->id,
+            'old_status' => 'terverifikasi',
+            'new_status' => 'dalam_penanganan',
+            'note' => 'Laporan ditugaskan kepada petugas '.$petugas->name.'.',
+        ]);
+
+        $this->get(route('admin.priorities.index'))
+            ->assertOk()
+            ->assertSee($petugas->name)
+            ->assertSee('Sudah ditugaskan')
+            ->assertDontSee('Tugaskan');
+    }
+
+    public function test_admin_cannot_assign_non_petugas_or_unapproved_petugas(): void
+    {
+        $admin = $this->user('admin');
+        $report = $this->report($this->user('masyarakat'));
+        $this->verify($report, $admin);
+        $notPetugas = $this->user('masyarakat');
+        $unapprovedPetugas = $this->user('petugas');
+        $unapprovedPetugas->update(['account_status' => 'pending']);
+
+        foreach ([$notPetugas, $unapprovedPetugas] as $ineligibleUser) {
+            $this->actingAs($admin)->post(route('admin.reports.assign', $report), [
+                'assigned_to' => $ineligibleUser->id,
+            ])->assertSessionHasErrors('assigned_to');
+        }
+
+        $this->assertNull($report->fresh()->assigned_to);
+        $this->assertSame('terverifikasi', $report->fresh()->status);
+        $this->assertSame(1, $report->statusLogs()->count());
+    }
+
+    public function test_report_must_be_verified_before_assignment(): void
+    {
+        $admin = $this->user('admin');
+        $petugas = $this->user('petugas');
+        $report = $this->report($this->user('masyarakat'));
+
+        $this->actingAs($admin)->post(route('admin.reports.assign', $report), [
+            'assigned_to' => $petugas->id,
+        ])->assertSessionHasErrors('assigned_to');
+
+        $this->assertSame('menunggu_verifikasi', $report->fresh()->status);
+        $this->assertNull($report->fresh()->assigned_to);
+        $this->assertSame(0, $report->statusLogs()->count());
+    }
+
+    public function test_masyarakat_and_petugas_cannot_assign_from_admin_endpoint(): void
+    {
+        $admin = $this->user('admin');
+        $report = $this->report($this->user('masyarakat'));
+        $this->verify($report, $admin);
+        $petugas = $this->user('petugas');
+
+        foreach ([$this->user('masyarakat'), $petugas] as $notAdmin) {
+            $this->actingAs($notAdmin)->post(route('admin.reports.assign', $report), [
+                'assigned_to' => $petugas->id,
+            ])->assertForbidden();
+        }
+
+        $this->assertNull($report->fresh()->assigned_to);
+        $this->assertSame('terverifikasi', $report->fresh()->status);
     }
 
     public function test_priority_list_pages_are_role_restricted_and_show_manual_records(): void
