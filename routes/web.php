@@ -39,7 +39,7 @@ Route::get('/{prototypePage}.html', function (Request $request, string $prototyp
 
     if (in_array($prototypePage, ['PTG-01', 'PTG-01b', 'PTG-02', 'PTG-03a', 'PTG-03b', 'PTG-04'], true)) {
         return redirect()->route($request->user()?->role === 'petugas'
-            ? 'dashboard.petugas'
+            ? ($prototypePage === 'PTG-01b' ? 'dashboard.petugas.history' : 'dashboard.petugas')
             : ($request->user() ? 'dashboard' : 'login'));
     }
 
@@ -170,6 +170,9 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:petugas')->group(function () {
         Route::get('/petugas/dashboard', [DashboardController::class, 'petugas'])
             ->name('dashboard.petugas');
+
+        Route::get('/petugas/riwayat', [DashboardController::class, 'petugasHistory'])
+            ->name('dashboard.petugas.history');
     });
 
     // DASHBOARD KOORDINATOR

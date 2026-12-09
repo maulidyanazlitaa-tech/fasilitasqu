@@ -187,8 +187,7 @@ class ManualPriorityWorkflowTest extends TestCase
         $response->assertSee('Mengganggu kegiatan belajar.')
             ->assertSee('Tinggi')
             ->assertDontSee('Laporan bukan fasilitas kampus.');
-        $response->assertViewHas('priorityCounts', fn ($counts) => (int) ($counts['tinggi'] ?? 0) === 1
-            && (int) ($counts['rendah'] ?? 0) === 1);
+        $response->assertDontSee('<div class="stats-grid"', false);
         $response->assertSeeInOrder(['Tinggi', 'Rendah']);
     }
 
@@ -216,11 +215,13 @@ class ManualPriorityWorkflowTest extends TestCase
         $this->actingAs($admin)->get(route('admin.priorities.index'))
             ->assertOk()
             ->assertSee('Mengganggu kegiatan belajar.')
-            ->assertDontSee('Skor');
+            ->assertDontSee('Skor')
+            ->assertDontSee('<div class="stats-grid"', false);
         $this->actingAs($coordinator)->get(route('koordinator.priorities.index'))
             ->assertOk()
             ->assertSee('Ruang Kuliah 1')
-            ->assertSee('Tinggi');
+            ->assertSee('Tinggi')
+            ->assertDontSee('<div class="stats-grid"', false);
         $this->actingAs($this->user('petugas'))->get(route('admin.priorities.index'))->assertForbidden();
     }
 

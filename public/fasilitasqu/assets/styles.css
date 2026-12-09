@@ -726,8 +726,8 @@
   width: 72px;
   height: auto;
   position: absolute;
-  top: 108px;
-  left: 56px;
+  top: calc(100% + 8px);
+  left: 0;
   pointer-events: none;
 }
 .hero-photo-overlay {
@@ -5474,7 +5474,7 @@
     padding-left: 24px;
   }
   .hero-logo {
-    left: 20px;
+    left: 0;
   }
   .hero .title--1 {
     font-size: 52px;
@@ -5601,7 +5601,7 @@
     padding-top: 176px;
   }
   .hero-logo {
-    left: 28px;
+    left: 0;
   }
   .hero .title--1 {
     letter-spacing: -2px;
@@ -5969,8 +5969,8 @@
   }
   .hero-logo {
     width: 48px;
-    top: 82px;
-    left: 16px;
+    top: calc(100% + 8px);
+    left: 0;
   }
   .hero-photo-overlay {
     background: linear-gradient(

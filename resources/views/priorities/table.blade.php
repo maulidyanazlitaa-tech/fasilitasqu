@@ -1,10 +1,5 @@
 <section class="panel">
     <div class="panel-body">
-        <div class="stats-grid">
-            @foreach (['tinggi' => 'Tinggi', 'sedang' => 'Sedang', 'rendah' => 'Rendah'] as $key => $label)
-                <div class="stat-card"><span>{{ $label }}</span><strong>{{ $counts[$key] ?? 0 }}</strong></div>
-            @endforeach
-        </div>
         <div class="table-scroll"><table class="data-table">
             <thead><tr><th>Laporan</th><th>Fasilitas</th><th>Status</th><th>Prioritas</th><th>Alasan</th><th>Petugas</th></tr></thead>
             <tbody>

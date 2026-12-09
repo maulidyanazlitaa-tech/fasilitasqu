@@ -23,6 +23,7 @@
         'ADM-VERIFIKASI',
         'PTG-02',
         'PTG-01',
+        'PTG-01b',
         'KRD-02',
         'KRD-01',
     ];

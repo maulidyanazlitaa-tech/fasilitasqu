@@ -6,12 +6,12 @@
               <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"></path></svg></span><span>Fasilitas<span class="logo-qu">Qu</span><span class="logo-period">.</span></span></a>
         <div class="sidebar-caption">RUANG KERJA PETUGAS</div>
         <nav aria-label="Navigasi Petugas" data-layer="Navigasi" data-layer-id="PTG-01-layer-2">
-          <a class="text-link is-active" href="{{ route('dashboard.petugas') }}"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list-checks" aria-hidden="true">
+          <a class="text-link {{ request()->routeIs('dashboard.petugas') ? 'is-active' : '' }}" href="{{ route('dashboard.petugas') }}"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list-checks" aria-hidden="true">
               <path d="M13 5h8"></path>
               <path d="M13 12h8"></path>
               <path d="M13 19h8"></path>
               <path d="m3 17 2 2 4-4"></path>
-              <path d="m3 7 2 2 4-4"></path></svg><span>Daftar Tugas</span></a><a class="text-link" href="{{ asset('fasilitasqu/pages/PTG-01b.html') }}"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clipboard-list" aria-hidden="true">
+              <path d="m3 7 2 2 4-4"></path></svg><span>Daftar Tugas</span></a><a class="text-link {{ request()->routeIs('dashboard.petugas.history') ? 'is-active' : '' }}" href="{{ route('dashboard.petugas.history') }}"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clipboard-list" aria-hidden="true">
               <rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect>
               <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
               <path d="M12 11h4"></path>

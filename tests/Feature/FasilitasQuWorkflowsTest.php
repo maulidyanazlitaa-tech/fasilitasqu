@@ -61,6 +61,12 @@ class FasilitasQuWorkflowsTest extends TestCase
         $response = $this->get(route('landing'))->assertOk();
         $response->assertSee('class="category-section section-space container"', false)
             ->assertSeeInOrder([
+                '<header class="public-navbar"',
+                'class="hero-logo"',
+                '</header>',
+                'class="hero-content"',
+            ], false)
+            ->assertSeeInOrder([
                 'Pantau Status',
                 'class="category-section section-space container"',
                 'category-heading-panel',
@@ -1123,7 +1129,7 @@ class FasilitasQuWorkflowsTest extends TestCase
         $citizen = $this->user('masyarakat');
         $facility = $this->facility();
 
-        $this->report($citizen, $facility, ['description' => 'Tugas baru petugas ini.', 'status' => 'terverifikasi', 'assigned_to' => $petugas->id]);
+        $newTask = $this->report($citizen, $facility, ['description' => 'Tugas baru petugas ini.', 'status' => 'terverifikasi', 'assigned_to' => $petugas->id]);
         $this->report($citizen, $facility, ['description' => 'Tugas aktif petugas ini.', 'status' => 'dalam_penanganan', 'assigned_to' => $petugas->id]);
         $this->report($citizen, $facility, ['description' => 'Tugas selesai petugas ini.', 'status' => 'selesai', 'assigned_to' => $petugas->id]);
         $this->report($citizen, $facility, ['description' => 'Tugas milik petugas lain.', 'status' => 'dalam_penanganan', 'assigned_to' => $otherPetugas->id]);
@@ -1136,8 +1142,68 @@ class FasilitasQuWorkflowsTest extends TestCase
         $response->assertViewHas('completedReports', 1);
         $response->assertSee('Tugas baru petugas ini.')
             ->assertSee('Tugas aktif petugas ini.')
+            ->assertSee('href="'.route('reports.show', $newTask).'"', false)
+            ->assertSee('Detail')
             ->assertDontSee('Tugas milik petugas lain.')
             ->assertDontSee('Laporan tanpa penugasan.');
+    }
+
+    public function test_petugas_history_shows_only_their_completed_reports(): void
+    {
+        $petugas = $this->user('petugas');
+        $otherPetugas = $this->user('petugas');
+        $admin = $this->user('admin');
+        $citizen = $this->user('masyarakat');
+        $facility = $this->facility();
+
+        $completedReport = $this->report($citizen, $facility, [
+            'description' => 'Tugas selesai petugas ini.',
+            'status' => 'selesai',
+            'assigned_to' => $petugas->id,
+        ]);
+        app(\App\Services\PriorityService::class)->assign(
+            $completedReport,
+            'sedang',
+            'Penanganan telah selesai sesuai rencana.',
+            $admin->id
+        );
+        $this->report($citizen, $facility, [
+            'description' => 'Tugas selesai petugas lain.',
+            'status' => 'selesai',
+            'assigned_to' => $otherPetugas->id,
+        ]);
+        $this->report($citizen, $facility, [
+            'description' => 'Tugas aktif petugas ini.',
+            'status' => 'dalam_penanganan',
+            'assigned_to' => $petugas->id,
+        ]);
+
+        $response = $this->actingAs($petugas)
+            ->get(route('dashboard.petugas.history'))
+            ->assertOk();
+
+        $this->get('/PTG-01b.html')
+            ->assertRedirect(route('dashboard.petugas.history'));
+
+        $response->assertViewHas('completedReports', 1)
+            ->assertSee('Riwayat Selesai')
+            ->assertSee('<th>Prioritas</th>', false)
+            ->assertSee('<th>Fasilitas</th>', false)
+            ->assertSee('<th>Lokasi</th>', false)
+            ->assertSee('<th>Status</th>', false)
+            ->assertSee('<th>Aksi</th>', false)
+            ->assertSee('Sedang')
+            ->assertDontSee('fasilitasqu/assets/app.js')
+            ->assertSee('Tugas selesai petugas ini.')
+            ->assertSee('href="'.route('reports.show', $completedReport).'"', false)
+            ->assertDontSee('Tugas selesai petugas lain.')
+            ->assertDontSee('Tugas aktif petugas ini.')
+            ->assertDontSee('3,10')
+            ->assertDontSee('#1')
+            ->assertDontSee('AC Ruang A.101');
+
+        $this->assertSame(5, substr_count($response->getContent(), '<th>'));
+        $this->assertSame(5, substr_count($response->getContent(), '<td'));
     }
 
     public function test_coordinator_dashboard_monitoring_statistics_match_database(): void
@@ -1178,6 +1244,12 @@ class FasilitasQuWorkflowsTest extends TestCase
                 && (int) $counts['dalam_perbaikan'] === 1;
         });
         $response->assertSeeText('Saat ini terdapat 5 laporan');
+        $response->assertSee('donut-chart')
+            ->assertSee('donut-segment--0')
+            ->assertSee('bar-fill')
+            ->assertSee('bar-fill--accent');
+        $response->assertSee('Top 5 Prioritas Perbaikan')
+            ->assertDontSee('aria-label="Jumlah laporan per prioritas"', false);
         $response->assertSee('3 fasilitas terdata');
     }
 
