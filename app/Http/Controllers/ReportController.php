@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
 use App\Http\Requests\StoreReportRequest;
 use App\Models\Fasilitas;
 use App\Models\Foto;
 use App\Models\Laporan;
+use App\Models\User;
 use App\Services\PriorityService;
 use App\Services\ReportService;
 use Illuminate\Database\Eloquent\Builder;
@@ -69,11 +69,11 @@ class ReportController extends Controller
             'priority:id,report_id,priority_level,priority_reason',
         ]);
 
-        if (!empty($filters['status'])) {
+        if (! empty($filters['status'])) {
             $query->where('status', $filters['status']);
         }
 
-        if (!empty($filters['report_id'])) {
+        if (! empty($filters['report_id'])) {
             $query->whereKey((int) $filters['report_id']);
         }
 
@@ -95,7 +95,7 @@ class ReportController extends Controller
         }
 
         $reports = $query->latest()->paginate(10)->withQueryString();
-        $petugas = User::where('role', 'petugas')
+        $petugas = User::eligibleForAssignment()
             ->orderBy('name')
             ->get(['id', 'name']);
 
@@ -166,14 +166,14 @@ class ReportController extends Controller
 
         $disk = Storage::disk('private');
 
-        if (!$disk->exists($photo->file_path)) {
+        if (! $disk->exists($photo->file_path)) {
             abort(404);
         }
 
         $absolutePath = $disk->path($photo->file_path);
         $mimeType = File::mimeType($absolutePath);
 
-        if (!in_array($mimeType, [
+        if (! in_array($mimeType, [
             'image/jpeg',
             'image/png',
             'image/webp',
@@ -249,20 +249,15 @@ class ReportController extends Controller
                 'max:1000',
             ],
         ], [
-            'decision.required' =>
-                'Silakan pilih keputusan verifikasi.',
+            'decision.required' => 'Silakan pilih keputusan verifikasi.',
 
-            'damage_level.required_if' =>
-                'Tingkat kerusakan wajib diisi.',
+            'damage_level.required_if' => 'Tingkat kerusakan wajib diisi.',
 
-            'damage_level.between' =>
-                'Tingkat kerusakan harus antara 1 sampai 5.',
+            'damage_level.between' => 'Tingkat kerusakan harus antara 1 sampai 5.',
 
-            'rejection_reason.required_if' =>
-                'Alasan penolakan wajib diisi.',
+            'rejection_reason.required_if' => 'Alasan penolakan wajib diisi.',
 
-            'rejection_reason.min' =>
-                'Alasan penolakan minimal 5 karakter.',
+            'rejection_reason.min' => 'Alasan penolakan minimal 5 karakter.',
         ]);
 
         DB::transaction(function () use ($report, $validated) {
@@ -273,8 +268,7 @@ class ReportController extends Controller
 
             if ($lockedReport->status !== 'menunggu_verifikasi') {
                 throw ValidationException::withMessages([
-                    'decision' =>
-                        'Laporan ini sudah diproses dan tidak dapat diverifikasi kembali.',
+                    'decision' => 'Laporan ini sudah diproses dan tidak dapat diverifikasi kembali.',
                 ]);
             }
 
@@ -338,7 +332,7 @@ class ReportController extends Controller
 
         DB::transaction(function () use ($report, $priorityService, $validated) {
             $lockedReport = Laporan::whereKey($report->id)->lockForUpdate()->firstOrFail();
-            if (!in_array($lockedReport->status, ['terverifikasi', 'dalam_penanganan', 'selesai'], true)) {
+            if (! in_array($lockedReport->status, ['terverifikasi', 'dalam_penanganan', 'selesai'], true)) {
                 throw ValidationException::withMessages(['priority_level' => 'Prioritas hanya dapat diubah setelah laporan diterima.']);
             }
             $priority = $lockedReport->priority()->lockForUpdate()->first();
@@ -358,13 +352,13 @@ class ReportController extends Controller
             'assigned_to' => ['required', 'integer', 'exists:users,id'],
         ]);
 
-        $petugas = User::whereKey($validated['assigned_to'])
-            ->where('role', 'petugas')
+        $petugas = User::eligibleForAssignment()
+            ->whereKey($validated['assigned_to'])
             ->first();
 
-        if (!$petugas) {
+        if (! $petugas) {
             throw ValidationException::withMessages([
-                'assigned_to' => 'Pengguna yang dipilih bukan petugas.',
+                'assigned_to' => 'Pengguna yang dipilih bukan petugas aktif yang memenuhi syarat.',
             ]);
         }
 
@@ -389,14 +383,16 @@ class ReportController extends Controller
                 'changed_by' => Auth::id(),
                 'old_status' => $oldStatus,
                 'new_status' => 'dalam_penanganan',
-                'note' => 'Laporan ditugaskan kepada petugas ' . $petugas->name . '.',
+                'note' => 'Laporan ditugaskan kepada petugas '.$petugas->name.'.',
                 'changed_at' => now(),
             ]);
         });
 
         return redirect()
-            ->route('admin.reports.index')
-            ->with('success', 'Laporan berhasil ditugaskan kepada petugas.');}
+            ->back()
+            ->with('success', 'Laporan berhasil ditugaskan kepada petugas.');
+    }
+
     public function updateProgress(Request $request, Laporan $report)
     {
         $validated = $request->validate([
@@ -416,7 +412,7 @@ class ReportController extends Controller
                 abort(403, 'Anda tidak ditugaskan untuk menangani laporan ini.');
             }
 
-            if (!in_array($lockedReport->status, [
+            if (! in_array($lockedReport->status, [
                 'terverifikasi',
                 'dalam_penanganan',
             ], true)) {

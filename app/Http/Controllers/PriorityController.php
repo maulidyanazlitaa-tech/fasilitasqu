@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Laporan;
+use App\Models\User;
 
 class PriorityController extends Controller
 {
@@ -18,10 +19,14 @@ class PriorityController extends Controller
             ->orderByDesc('reports.created_at')
             ->paginate(15);
 
+        $petugas = auth()->user()->role === 'admin'
+            ? User::eligibleForAssignment()->orderBy('name')->get(['id', 'name'])
+            : collect();
+
         $template = auth()->user()->role === 'admin'
             ? 'priorities.admin_index'
             : 'priorities.coordinator_index';
 
-        return view($template, compact('reports'));
+        return view($template, compact('reports', 'petugas'));
     }
 }
