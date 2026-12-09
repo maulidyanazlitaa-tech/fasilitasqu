@@ -218,17 +218,18 @@
                                                 </td>
 
                                                 <td>
-                                                    <span class="muted">
-                                                        {{ $report->status === 'terverifikasi'
-                                                            ? 'Siap ditangani'
-                                                            : 'Sedang dikerjakan' }}
-                                                    </span>
+                                                    <a
+                                                        class="button button--outline button--sm"
+                                                        href="{{ route('reports.show', $report) }}"
+                                                    >
+                                                        Detail
+                                                    </a>
                                                 </td>
                                             </tr>
 
                                         @empty
                                             <tr>
-                                                <td colspan="6" class="text-center">
+                                                <td colspan="5" class="text-center">
                                                     Belum ada tugas yang ditugaskan kepada Anda.
                                                 </td>
                                             </tr>

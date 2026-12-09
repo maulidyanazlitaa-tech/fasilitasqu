@@ -246,6 +246,38 @@ class DashboardController extends Controller
         ));
     }
 
+    public function petugasHistory(Request $request)
+    {
+        $userId = $request->user()->id;
+
+        $reports = Laporan::with([
+            'fasilitas.kategori',
+            'priority',
+        ])
+            ->where('assigned_to', $userId)
+            ->where('status', 'selesai')
+            ->latest('updated_at')
+            ->paginate(10)
+            ->withQueryString();
+
+        $verifiedReports = Laporan::where('assigned_to', $userId)
+            ->where('status', 'terverifikasi')
+            ->count();
+        $inProgressReports = Laporan::where('assigned_to', $userId)
+            ->where('status', 'dalam_penanganan')
+            ->count();
+        $completedReports = Laporan::where('assigned_to', $userId)
+            ->where('status', 'selesai')
+            ->count();
+
+        return view('dashboards.petugas.history', compact(
+            'reports',
+            'verifiedReports',
+            'inProgressReports',
+            'completedReports'
+        ));
+    }
+
 
     /**
      * Dashboard koordinator.
@@ -301,15 +333,6 @@ class DashboardController extends Controller
             ->groupBy('condition_status')
             ->pluck('total', 'condition_status');
 
-        $priorityCounts = DB::table('priorities')
-            ->join('reports', 'reports.id', '=', 'priorities.report_id')
-            ->whereNotNull('priorities.priority_level')
-            ->where('reports.status', '!=', 'ditolak')
-            ->select('priorities.priority_level')
-            ->selectRaw('COUNT(*) as total')
-            ->groupBy('priorities.priority_level')
-            ->pluck('total', 'priority_level');
-
         // Jumlah laporan berdasarkan kategori fasilitas.
         $categoryReportCounts = DB::table('reports')
             ->join('facilities', 'reports.facility_id', '=', 'facilities.id')
@@ -349,7 +372,6 @@ class DashboardController extends Controller
             'rejectedReports',
             'totalFacilities',
             'facilityConditionCounts',
-            'priorityCounts',
             'categoryReportCounts',
             'topPriorities'
         ));

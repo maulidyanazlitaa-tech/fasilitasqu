@@ -183,39 +183,59 @@
 
                                 </div>
 
-                                <div class="chart-legend">
-
-                                    @forelse ($facilityConditionCounts as $condition => $total)
-
-                                        @php
-                                            $conditionName = $conditionLabels[$condition]
-                                                ?? ucwords(str_replace('_', ' ', $condition));
-
-                                            $percentage = $totalConditionFacilities > 0
-                                                ? round(($total / $totalConditionFacilities) * 100)
-                                                : 0;
-                                        @endphp
-
-                                        <div>
-                                            <span class="chart-dot"></span>
-                                            <span>{{ $conditionName }}</span>
-                                            <strong>{{ $total }}</strong>
-                                            <small>{{ $percentage }}%</small>
+                                <div class="donut-chart-content">
+                                    @php
+                                        $donutCircumference = 2 * pi() * 72;
+                                        $donutOffset = 0;
+                                    @endphp
+                                    <div class="donut-chart">
+                                        <svg viewBox="0 0 200 200" role="img" aria-label="Diagram kondisi fasilitas">
+                                            <circle class="donut-background" cx="100" cy="100" r="72"></circle>
+                                            @foreach ($conditionLabels as $condition => $conditionName)
+                                                @php
+                                                    $conditionTotal = (int) ($facilityConditionCounts[$condition] ?? 0);
+                                                    $segmentLength = $totalConditionFacilities > 0
+                                                        ? ($conditionTotal / $totalConditionFacilities) * $donutCircumference
+                                                        : 0;
+                                                @endphp
+                                                @if ($conditionTotal > 0)
+                                                    <circle
+                                                        class="donut-segment donut-segment--{{ $loop->index }}"
+                                                        cx="100"
+                                                        cy="100"
+                                                        r="72"
+                                                        stroke-dasharray="{{ $segmentLength }} {{ $donutCircumference - $segmentLength }}"
+                                                        stroke-dashoffset="{{ -$donutOffset }}"
+                                                        transform="rotate(-90 100 100)"
+                                                    ></circle>
+                                                    @php $donutOffset += $segmentLength; @endphp
+                                                @endif
+                                            @endforeach
+                                        </svg>
+                                        <div class="donut-center">
+                                            <strong>{{ $totalConditionFacilities }}</strong>
+                                            <span>Total fasilitas</span>
                                         </div>
-
-                                    @empty
-
-                                        <p class="muted">
-                                            Belum ada data kondisi fasilitas.
-                                        </p>
-
-                                    @endforelse
-
-                                    <div class="table-summary">
-                                        {{ $totalConditionFacilities }} fasilitas terdata
                                     </div>
-
+                                    <div class="chart-legend">
+                                        @foreach ($conditionLabels as $condition => $conditionName)
+                                            @php
+                                                $conditionTotal = (int) ($facilityConditionCounts[$condition] ?? 0);
+                                                $percentage = $totalConditionFacilities > 0
+                                                    ? round(($conditionTotal / $totalConditionFacilities) * 100)
+                                                    : 0;
+                                            @endphp
+                                            <div>
+                                                <span class="chart-dot chart-dot--{{ $loop->index }}"></span>
+                                                <span>{{ $conditionName }}</span>
+                                                <strong>{{ $conditionTotal }}</strong>
+                                                <small>{{ $percentage }}%</small>
+                                            </div>
+                                        @endforeach
+                                    </div>
                                 </div>
+
+                                <div class="table-summary">{{ $totalConditionFacilities }} fasilitas terdata</div>
 
                             </section>
 
@@ -259,10 +279,11 @@
 
                                             <span>{{ $category->name }}</span>
 
-                                            <div class="bar-track">
-                                                <span>
-                                                    {{ $percentage }}%
-                                                </span>
+                                            <div class="bar-track" aria-label="{{ $category->name }}: {{ $category->total }} laporan">
+                                                <div
+                                                    class="bar-fill {{ $category->total >= $maxCategoryReports ? 'bar-fill--accent' : '' }}"
+                                                    style="width: {{ $percentage }}%"
+                                                ></div>
                                             </div>
 
                                             <strong>{{ $category->total }}</strong>
@@ -285,12 +306,6 @@
 
                         {{-- TOP 5 PRIORITAS PERBAIKAN --}}
                         <section class="panel app-section" data-layer="Panel/Konten" data-layer-id="KRD-01-layer-26">
-
-                            <div class="stats-grid" aria-label="Jumlah laporan per prioritas">
-                                @foreach (['tinggi' => 'Tinggi', 'sedang' => 'Sedang', 'rendah' => 'Rendah'] as $key => $label)
-                                    <div class="stat-card"><span>{{ $label }}</span><strong>{{ $priorityCounts[$key] ?? 0 }}</strong></div>
-                                @endforeach
-                            </div>
 
                             <div class="panel-heading" data-layer="Panel/Judul" data-layer-id="KRD-01-layer-27">
 

@@ -31,4 +31,5 @@
               <path d="M4 19h16"></path>
             </svg>
           </button>
+          <img class="hero-logo" alt="Logo Universitas Jambi" src="{{ asset('fotokampus/unja-logo.png') }}">
         </header>

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Laporan;
-use Illuminate\Support\Facades\DB;
 
 class PriorityController extends Controller
 {
@@ -19,18 +18,10 @@ class PriorityController extends Controller
             ->orderByDesc('reports.created_at')
             ->paginate(15);
 
-        $counts = DB::table('priorities')
-            ->join('reports', 'reports.id', '=', 'priorities.report_id')
-            ->whereNotNull('priorities.priority_level')
-            ->where('reports.status', '!=', 'ditolak')
-            ->select('priorities.priority_level', DB::raw('COUNT(*) AS total'))
-            ->groupBy('priorities.priority_level')
-            ->pluck('total', 'priority_level');
-
         $template = auth()->user()->role === 'admin'
             ? 'priorities.admin_index'
             : 'priorities.coordinator_index';
 
-        return view($template, compact('reports', 'counts'));
+        return view($template, compact('reports'));
     }
 }

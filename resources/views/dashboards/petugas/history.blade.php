@@ -38,7 +38,7 @@
                       </svg>
                     </div>
                   </div>
-                  <div class="kpi-value">03</div>
+                  <div class="kpi-value">{{ $verifiedReports }}</div>
                   <p>Siap diambil dan ditangani</p>
                 </div>
                 <div class="kpi-card" data-layer="Card/KPI" data-layer-id="PTG-01b-layer-11">
@@ -50,7 +50,7 @@
                       </svg>
                     </div>
                   </div>
-                  <div class="kpi-value">01</div>
+                  <div class="kpi-value">{{ $inProgressReports }}</div>
                   <p>Perbaikan yang sedang dikerjakan</p>
                 </div>
                 <div class="kpi-card" data-layer="Card/KPI" data-layer-id="PTG-01b-layer-12">
@@ -63,7 +63,7 @@
                       </svg>
                     </div>
                   </div>
-                  <div class="kpi-value">01</div>
+                  <div class="kpi-value">{{ $completedReports }}</div>
                   <p>Fasilitas sudah kembali berfungsi</p>
                 </div>
               </div>
@@ -75,16 +75,7 @@
                     </h4>
                     <p class="muted">Riwayat penanganan tercatat dan dapat ditelusuri.</p>
                   </div>
-                  <span class="subtle-count">1 tugas</span>
-                </div>
-                <div class="filter-bar" data-layer="Kontrol/Pencarian &amp; Filter" data-layer-id="PTG-01b-layer-16">
-                  <div class="field search-field" data-layer="Form/Isian" data-layer-id="PTG-01b-layer-17">
-                    <div class="input-wrap">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search field-icon" aria-hidden="true">
-                        <path d="m21 21-4.34-4.34"></path>
-                        <circle cx="11" cy="11" r="8"></circle></svg><input aria-label="Cari nomor laporan atau fasilitas..." placeholder="Cari nomor laporan atau fasilitas..." id="_r_37_" class="has-icon" aria-invalid="false" type="search" value="" data-field="1">
-                    </div>
-                  </div>
+                  <span class="subtle-count">{{ $reports->total() }} tugas</span>
                 </div>
                 <div class="table-scroll" data-layer="Tabel" data-layer-id="PTG-01b-layer-18">
                   <table class="data-table task-table">
@@ -92,6 +83,7 @@
                       <tr>
 
 
+                        <th>Prioritas</th>
                         <th>Fasilitas</th>
                         <th>Lokasi</th>
                         <th>Status</th>
@@ -99,32 +91,49 @@
                       </tr>
                     </thead>
                     <tbody>
-                      <tr>
-
-                        <td>
-                          <strong>AC Ruang A.101</strong><span class="table-sub">LP-2026-0004 Â· AC tidak dingin</span>
-                        </td>
-                        <td>
-                          <span class="location-inline"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-map-pin" aria-hidden="true">
-                              <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path>
-                              <circle cx="12" cy="10" r="3"></circle></svg>Gedung A</span>
-                        </td>
-                        <td>
-                          <span class="badge badge--done"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true">
-                              <path d="M20 6 9 17l-5-5"></path></svg>Selesai</span>
-                        </td>
-                        <td>
-                          <a class="button button--outline button--sm" href="{{ asset('fasilitasqu/pages/PTG-02.html?report=LP-2026-0004') }}">
-                            Detail
-                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true">
-                              <path d="M7 7h10v10"></path>
-                              <path d="M7 17 17 7"></path></svg></a>
-                        </td>
-                      </tr>
+                      @forelse ($reports as $report)
+                        @php
+                          $level = strtolower($report->priority?->priority_level ?? '');
+                          $levelClass = in_array($level, ['tinggi', 'sedang', 'rendah'], true)
+                            ? $level
+                            : '';
+                        @endphp
+                        <tr>
+                          <td>
+                            @if ($levelClass)
+                              <span class="badge priority priority--{{ $levelClass }}">
+                                <span class="badge-dot"></span>{{ ucfirst($levelClass) }}
+                              </span>
+                            @else
+                              <span class="badge">Belum ditentukan</span>
+                            @endif
+                          </td>
+                          <td>
+                            <strong>{{ $report->fasilitas?->name ?? 'Fasilitas tidak tersedia' }}</strong>
+                            <span class="table-sub">LP-{{ str_pad((string) $report->id, 4, '0', STR_PAD_LEFT) }} · {{ $report->description }}</span>
+                          </td>
+                          <td><span class="location-inline">{{ $report->fasilitas?->building ?? '-' }}</span></td>
+                          <td><span class="badge badge--done">Selesai</span></td>
+                          <td><a class="button button--outline button--sm" href="{{ route('reports.show', $report) }}">Detail</a></td>
+                        </tr>
+                      @empty
+                        <tr>
+                          <td colspan="5" class="text-center">Belum ada tugas yang selesai.</td>
+                        </tr>
+                      @endforelse
                     </tbody>
                   </table>
                 </div>
-                <div class="table-summary">1 tugas ditampilkan</div>
+                <div class="table-summary">{{ $reports->count() }} dari {{ $reports->total() }} tugas ditampilkan</div>
+                @if ($reports->hasPages())
+                  <div class="pagination">
+                    <span>Halaman {{ $reports->currentPage() }} / {{ $reports->lastPage() }}</span>
+                    <div>
+                      @if ($reports->previousPageUrl())<a class="button button--outline button--sm" href="{{ $reports->previousPageUrl() }}" rel="prev">Sebelumnya</a>@endif
+                      @if ($reports->nextPageUrl())<a class="button button--outline button--sm" href="{{ $reports->nextPageUrl() }}" rel="next">Berikutnya</a>@endif
+                    </div>
+                  </div>
+                @endif
               </section>
             </div>
           </div>
